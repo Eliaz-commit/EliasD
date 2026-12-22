@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
 // Things the brackets wrap around when pointed at.
-const TARGETS = 'a[href], button:not(:disabled), [role="button"], summary, .tech-chip, [data-cursor="frame"]';
+const TARGETS = 'a[href], button:not(:disabled), [role="button"], summary, [data-cursor="frame"]';
 // Over these the native text cursor shows instead, so typing feels normal.
 const TEXT_FIELDS = 'input, textarea, [contenteditable="true"]';
 

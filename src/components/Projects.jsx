@@ -40,7 +40,7 @@ function ProjectImage({ project }) {
 
 function ProjectCard({ project, onOpen }) {
   return (
-    <article className="project-card">
+    <article className="project-card reveal">
       {/* The picture opens the same details as the button; the button is the one screen readers hear. */}
       <div className="project-card-media" onClick={() => onOpen(project)} aria-hidden="true">
         <ProjectImage project={project} />
@@ -150,10 +150,8 @@ export default function Projects() {
         </header>
 
         <div className="project-stack">
-          {cardProjects.map((project, index) => (
-            <div key={project.id} className="project-slot" style={{ "--i": index }}>
-              <ProjectCard project={project} onOpen={setSelected} />
-            </div>
+          {cardProjects.map((project) => (
+            <ProjectCard key={project.id} project={project} onOpen={setSelected} />
           ))}
         </div>
 

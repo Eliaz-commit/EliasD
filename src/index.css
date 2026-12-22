@@ -4,7 +4,7 @@
   Design system
   - Palette: off-white / off-black monochrome, one cobalt accent (taken from the portrait backdrop).
   - Type: Space Grotesk (self-hosted), sentence case. `.label` (small uppercase) is reserved for
-    field labels and two tags (hero, tech band); `.meta` is the quiet small text for dates and categories.
+    field labels and the hero tag; `.meta` is the quiet small text for dates and categories.
   - Shape: controls (buttons, chips) are pills; in-page surfaces and inputs are square with hairline
     borders; floating UI (nav pill, message window) is rounded.
   - Layers: ambient texture 0, content 1, mobile menu 45, nav 50, message window 60, cursor 100.
@@ -401,7 +401,7 @@ html.menu-open { overflow: hidden; }
 .hero-welcome { color: var(--color-text); font-weight: 600; }
 
 .hero-summary {
-  max-width: 30rem;
+  max-width: 27rem;
   margin: 1.75rem 0 2rem;
   color: var(--color-text-muted);
   font-size: clamp(1rem, 1.4vw, 1.125rem);
@@ -410,106 +410,72 @@ html.menu-open { overflow: hidden; }
 
 .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 
-/* An app taken apart into three sheets. Everything inside is sized from --sheet-w, so it scales as
-   one drawing. The rules here show it already open; with motion on, scrolling opens it (GSAP). */
-.stack-view {
-  --sheet-w: min(40vw, 500px, 58svh);
-  display: grid;
-  min-height: calc(var(--sheet-w) * 1.25);
-  place-items: center;
-  perspective: 1600px;
-}
-.stack {
-  position: relative;
-  width: var(--sheet-w);
-  aspect-ratio: 16 / 10;
-  font-size: calc(var(--sheet-w) / 30);
-  transform: rotateX(56deg) rotateZ(-34deg);
-  transform-style: preserve-3d;
-}
-.sheet {
+/* The planet and its rings fill the stage behind the text. Orbit.jsx sets --cx, --cy and --unit
+   (the planet's radius) and moves the moons; those behind the planet sit below its canvas. */
+.orbit { position: absolute; z-index: -1; inset: 0; color: var(--color-text); pointer-events: none; }
+.orbit::before {
   position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow: hidden;
-  padding: 1.4em 1.8em;
+  top: var(--cy);
+  left: var(--cx);
+  width: calc(var(--unit) * 5.4);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(62 98 240 / .42), rgb(62 98 240 / .12) 42%, transparent 68%);
+  content: "";
+  transform: translate(-50%, -50%);
+}
+.orbit-lines { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; }
+.orbit-lines.is-front { z-index: 3; }
+.orbit-planet { position: absolute; z-index: 2; top: var(--cy); left: var(--cx); border-radius: 50%; transform: translate(-50%, -50%); }
+
+.moon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 2.9rem;
+  height: 2.9rem;
+  place-items: center;
   border: 1px solid var(--color-border-strong);
-  line-height: 1.3;
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text);
   will-change: transform;
 }
-.sheet-interface { padding: 0; transform: translateZ(calc(var(--sheet-w) * .38)); }
-.sheet-interface img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.sheet-logic { gap: 1.1em; background: var(--color-accent); color: var(--color-bg); font-weight: 500; }
-.sheet-rule { display: grid; grid-template-columns: 9em 1fr auto; align-items: center; gap: .9em; }
-.sheet-rule i { height: 1px; background: currentColor; opacity: .55; }
-.sheet-data { background: var(--color-text); color: var(--color-bg); transform: translateZ(calc(var(--sheet-w) * -.38)); }
-.sheet-title { padding-bottom: .5em; font-size: 1.5em; font-weight: 600; letter-spacing: -.03em; }
-.sheet-row { display: grid; grid-template-columns: 1fr 5em 3.4em; gap: 1em; padding-block: .75em; border-top: 1px solid color-mix(in srgb, var(--color-bg) 28%, transparent); }
+.moon svg { width: 1.25rem; height: 1.25rem; }
+.moon-name {
+  position: absolute;
+  top: calc(100% + .4rem);
+  left: 50%;
+  font-size: .85rem;
+  font-weight: 500;
+  line-height: 1.2;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity .4s ease;
+  white-space: nowrap;
+}
+.moon.is-shown .moon-name { opacity: 1; }
 
-.layer-captions { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
-.layer-caption { display: grid; align-content: start; gap: .9rem; }
-.layer-tag { color: var(--color-accent); font-size: 1rem; font-weight: 600; }
-.layer-caption h2 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.05em; line-height: 1; text-wrap: balance; }
-.layer-text { max-width: 28rem; color: var(--color-text-muted); line-height: 1.7; }
+.ring-captions { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.ring-caption { display: grid; align-content: start; gap: 1.1rem; }
+.ring-caption h2 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.05em; line-height: 1; text-wrap: balance; }
+.ring-text { max-width: 27rem; color: var(--color-text-muted); line-height: 1.7; }
+.ring-skills { max-width: 27rem; font-weight: 500; line-height: 1.6; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* The stage stays put while the page scrolls through the taller .hero. */
-  .hero { height: 420svh; }
+  .hero { height: 320svh; }
   .hero-stage { position: sticky; top: 0; height: 100svh; }
   .hero-content { height: 100%; min-height: 0; }
-  .hero-intro, .layer-captions { grid-area: 1 / 1; }
-  .stack-view { grid-area: 1 / 2; }
-  .layer-captions { grid-template-columns: minmax(0, 1fr); pointer-events: none; }
-  .layer-caption { grid-area: 1 / 1; align-content: center; opacity: 0; }
-  .layer-caption h2 { font-size: clamp(2.3rem, 5vw, 4.4rem); }
+  .hero-intro, .ring-captions { grid-area: 1 / 1; }
+  .hero-intro { transition: opacity .45s ease, transform .7s var(--ease-out), visibility .45s; }
+  .hero-intro.is-away { opacity: 0; transform: translateY(-40px); visibility: hidden; }
+  .ring-captions { grid-template-columns: minmax(0, 1fr); pointer-events: none; }
+  .ring-caption { grid-area: 1 / 1; align-content: center; opacity: 0; transform: translateY(40px); transition: opacity .35s ease, transform .8s var(--ease-out); }
+  .ring-caption.is-shown { opacity: 1; transform: none; transition-delay: .15s; }
+  .ring-caption h2 { font-size: clamp(2.3rem, 5vw, 4.4rem); }
 }
-
-/* ---------- Marquee ---------- */
-
-.tech-marquee { display: grid; gap: .85rem; padding: 2rem 0 2.25rem; border-block: 1px solid var(--color-border); }
-.tech-marquee-header { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .6rem; }
-.tech-marquee-header .label { letter-spacing: .22em; }
-
-.tech-row {
-  --chip-gap: .85rem;
-  overflow: hidden;
-  /* Fade chips in and out at the screen edges. */
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-}
-
-/* Room so a hovered chip can grow without being clipped. */
-.tech-track { display: flex; width: max-content; padding-block: .3rem; animation: tech-scroll 50s linear infinite; }
-.tech-row.is-reversed .tech-track { animation-direction: reverse; animation-duration: 56s; }
-.tech-row:hover .tech-track { animation-play-state: paused; }
-
-.tech-group { display: flex; flex: none; gap: var(--chip-gap); padding-right: var(--chip-gap); }
-
-.tech-chip {
-  display: inline-flex;
-  min-width: 9.5rem;
-  height: 3.5rem;
-  align-items: center;
-  justify-content: center;
-  gap: .65rem;
-  padding: 0 1.9rem;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
-  color: var(--color-text);
-  font-size: .875rem;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: background-color .25s var(--ease-out), border-color .25s var(--ease-out), color .25s var(--ease-out), transform .3s var(--ease-out);
-}
-
-.tech-chip svg { width: 1.05rem; height: 1.05rem; flex: none; }
-
-.tech-chip:hover { border-color: var(--color-text); background: var(--color-text); color: var(--color-bg); transform: scale(1.05); }
-
-@keyframes tech-scroll { to { transform: translateX(-50%); } }
 
 /* ---------- Sections ---------- */
 
@@ -547,7 +513,7 @@ html.menu-open { overflow: hidden; }
 
 /* ---------- Projects ---------- */
 
-/* Large panels that pin near the top and stack over each other. Details open in a dialog. */
+/* Large panels, one per project. Details open in a dialog. */
 .project-stack { display: grid; gap: 2rem; }
 
 .project-card {
@@ -556,7 +522,6 @@ html.menu-open { overflow: hidden; }
   overflow: hidden;
   border: 1px solid var(--color-border-strong);
   background: var(--color-bg);
-  transform-origin: center top;
 }
 
 .project-card-media {
@@ -571,10 +536,6 @@ html.menu-open { overflow: hidden; }
 .project-card-media img, .project-dialog-media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
 .project-card-media img { position: absolute; inset: 0; transition: transform .9s var(--ease-out); }
 .project-card:hover .project-card-media img { transform: scale(1.03); }
-
-@media (min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
-  .project-slot { position: sticky; top: calc(var(--nav-height) + 1.5rem + var(--i) * 14px); }
-}
 
 /* Stand-in for projects without a screenshot yet: dot grid and a monogram. */
 .project-card-placeholder {
@@ -913,8 +874,7 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
   .hero-content { grid-template-columns: 1fr; min-height: 0; gap: 2.5rem; padding-block: calc(var(--nav-height) + 2.5rem) 3rem; }
   .hero-intro h1 { font-size: clamp(2.8rem, 12vw, 4rem); }
   .hero-summary { margin: 1.25rem 0 1.5rem; }
-  .stack-view { --sheet-w: min(66vw, 32svh); }
-  .layer-captions { grid-template-columns: minmax(0, 1fr); }
+  .ring-captions { grid-template-columns: minmax(0, 1fr); }
 
   .project-card { grid-template-columns: minmax(0, 1fr); }
   .project-card-media { order: 0; border-left: 0; border-bottom: 1px solid var(--color-border); }
@@ -930,30 +890,25 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
   .message-window { right: .75rem; bottom: .75rem; left: .75rem; width: auto; max-height: calc(100dvh - 1.5rem); transform-origin: bottom center; }
 }
 
-/* Phones: words on top, the app below them, both inside the pinned screen. */
+/* Phones: words on top, the planet below them, both inside the pinned screen. */
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
   .hero-content { grid-template-rows: auto minmax(0, 1fr); gap: 1rem; padding-block: calc(var(--nav-height) + 1.75rem) 1rem; }
   .hero-eyebrow { margin-bottom: 1rem; }
   .hero-intro h1 { font-size: clamp(2.4rem, 11.5vw, 3.6rem); }
-  .hero-intro, .layer-captions { align-self: start; }
-  .layer-caption { align-content: start; }
-  .stack-view { grid-area: 2 / 1; min-height: 0; }
+  .hero-intro, .ring-captions { align-self: start; }
+  .ring-caption { align-content: start; }
+  .moon { width: 2.2rem; height: 2.2rem; }
+  .moon svg { width: 1rem; height: 1rem; }
+  .moon-name { display: none; }
 }
 
 @media (max-width: 479px) {
   .cert-grid { grid-template-columns: 1fr; }
   .cert-item { min-height: 0; }
   .hero-actions .btn { flex: 1 1 auto; }
-  .tech-row { --chip-gap: .6rem; }
-  .tech-chip { min-width: 0; height: 3rem; padding: 0 1.3rem; font-size: .8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  /* Without motion, show one copy of each row as a wrapped, centered set of chips. */
-  .tech-row { -webkit-mask-image: none; mask-image: none; }
-  .tech-track { width: auto; animation: none; }
-  .tech-group { flex: 1; flex-wrap: wrap; justify-content: center; padding: 0 1rem; }
-  .tech-group[aria-hidden] { display: none; }
 }
