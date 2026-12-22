@@ -17,8 +17,7 @@ const longestWord = (name) => Math.max(...name.split(" ").map((word) => word.len
 
 /**
  * The opening scene, pinned while you scroll through it. Every page here is two halves that slide
- * in opposite directions: the first page parts to show the tech stack, that parts to show the projects
- * circling, then the halves of one project after another meet in the middle.
+ * in opposite directions: the first page parts to show the projects circling, then the halves of one project after another meet in the middle.
  */
 export default function Showcase() {
   const sectionRef = useRef(null);
@@ -34,7 +33,6 @@ export default function Showcase() {
     const cardElements = [...stage.querySelectorAll(".wheel-card")];
     const pages = [...stage.querySelectorAll(".project-page")];
     const hero = stage.querySelector(".hero");
-    const techStack = stage.querySelector(".tech-stack");
     let width = 0;
     let height = 0;
     let wheel;
@@ -55,11 +53,9 @@ export default function Showcase() {
       stage.style.setProperty("--roll", rollAway);
 
       // --open: 0 = whole, 1 = both halves are off screen.
-      [[hero, TIMELINE.open], [techStack, TIMELINE.openTech]].forEach(([page, range]) => {
-        const open = eased(scrolled, range);
-        page.style.setProperty("--open", open);
-        page.style.visibility = open < 1 ? "visible" : "hidden";
-      });
+      const open = eased(scrolled, TIMELINE.open);
+      hero.style.setProperty("--open", open);
+      hero.style.visibility = open < 1 ? "visible" : "hidden";
 
       // --offset: 0 = in place, 1 = still to come, -1 = gone. The halves use it with opposite signs.
       pages.forEach((page, i) => {
@@ -114,16 +110,13 @@ export default function Showcase() {
       className="showcase"
       ref={sectionRef}
       aria-labelledby="hero-title"
-      style={{ "--screens": TIMELINE.firstProject + TIMELINE.perProject * projects.length, "--first": TIMELINE.firstProject, "--tech": TIMELINE.techStack }}
+      style={{ "--screens": TIMELINE.firstProject + TIMELINE.perProject * projects.length, "--first": TIMELINE.firstProject }}
     >
       <div className="stage" ref={stageRef}>
         {/* The headline is split over both halves, so screen readers get it once, in one piece. */}
         <div className="hero">
           <h1 id="hero-title" className="sr-only">I build web apps for people.</h1>
           <div className="hero-half is-top">
-            <figure className="hero-photo">
-              <img src="/elijah-dacanay.jpg" alt={`Portrait of ${personalInfo.name}`} width="1212" height="1217" fetchPriority="high" />
-            </figure>
             <p className="hero-title" aria-hidden="true">
               <span className="hero-line"><span>I build</span></span>
               <span className="hero-line"><span>web apps</span></span>
@@ -134,16 +127,16 @@ export default function Showcase() {
               <span className="hero-line"><span>for people.</span></span>
             </p>
             <div className="hero-about">
+              <img className="hero-photo" src="/elijah-dacanay.jpg" alt={`Portrait of ${personalInfo.name}`} width="1212" height="1217" fetchPriority="high" />
               <p className="hero-summary">Welcome to my portfolio! I’m <strong>{personalInfo.name}</strong>, an IT student in Manila. Open to internships.</p>
               <div className="hero-actions">
                 <a href="#projects" className="btn btn-primary">View projects</a>
                 <a href="#contact" className="btn">Get in touch</a>
               </div>
             </div>
+            <TechStack />
           </div>
         </div>
-
-        <TechStack />
 
         {/* Mouse shortcut only: each project's own page below has the real buttons. */}
         <div className="project-wheel" aria-hidden="true">
@@ -183,8 +176,7 @@ export default function Showcase() {
         </div>
       </div>
 
-      {/* Where links to these pages land inside the pinned scene. */}
-      <div id="tech-stack" className="tech-anchor" />
+      {/* Where links to the projects land inside the pinned scene. */}
       <div id="projects" className="projects-anchor" />
       <ProjectDialog project={selected} onClose={() => setSelected(null)} />
     </section>

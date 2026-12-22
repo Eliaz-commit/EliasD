@@ -1,12 +1,10 @@
 // Scroll timeline of the opening scene. Distances are in screens scrolled: 1 = one full screen.
 
 export const TIMELINE = {
-  open: [0, 0.85], // the first page parts in the middle, the tech stack is behind it
-  techStack: 1.05, // where "#tech-stack" links land
-  openTech: [1.35, 2.15], // the tech stack parts, the wheel of projects is behind it
-  rollAway: [2.5, 3.3], // the wheel rolls off to the left
-  close: [2.8, 3.4], // the two halves of the first project meet
-  firstProject: 3.4,
+  open: [0, 0.85], // the first page parts in the middle, the wheel of projects is behind it
+  rollAway: [1.2, 2], // the wheel rolls off to the left
+  close: [1.5, 2.1], // the two halves of the first project meet
+  firstProject: 2.1,
   perProject: 1,
 };
 

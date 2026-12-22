@@ -32,7 +32,7 @@ Link previews use `public/og-image.png`. On Vercel its full URL is filled in aut
 - Personal details, navigation, resume, and contact form: `src/data/personal.js`
 - Project records (including the featured project's case-study notes): `src/data/projects.js`. Each project is on the wheel twice; `altImage` is its second picture
 - Education, timeline, and certificate records: `src/data/journey.js`
-- Tech stack band and the list in About: `src/data/skills.js`
+- Tech stack line on the first page and the list in About: `src/data/skills.js`
 - Portrait: `public/elijah-dacanay.jpg`
 - Link-preview image: `public/og-image.png`
 
