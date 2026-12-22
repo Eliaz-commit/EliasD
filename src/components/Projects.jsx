@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TbArrowRight, TbX } from "react-icons/tb";
 import { featuredProjects, otherProjects, projectArchive } from "../data/projects";
+import ProjectOrbit from "./ProjectOrbit";
 import { morph } from "../lib/morph";
 import { getLenis } from "../lib/smoothScroll";
 
@@ -12,6 +13,14 @@ const isRealUrl = (url) => Boolean(url) && !url.startsWith("YOUR_");
 const cardProjects = [...featuredProjects, ...otherProjects];
 const listedNames = new Set(cardProjects.map((project) => project.name));
 const extraProjects = projectArchive.filter((project) => !listedNames.has(project.name));
+
+// The orbit needs WebGL 2 and a picture for every project; otherwise the projects show as rows.
+function canShowOrbit() {
+  if (cardProjects.length < 3 || cardProjects.some((project) => !project.image)) return false;
+  const context = document.createElement("canvas").getContext("webgl2");
+  context?.getExtension("WEBGL_lose_context")?.loseContext();
+  return Boolean(context);
+}
 
 function ProjectRow({ name, description, technologies, year, url, extra = false }) {
   return (
@@ -128,6 +137,7 @@ function ProjectDetails({ project, onClose }) {
 }
 
 export default function Projects() {
+  const [orbit, setOrbit] = useState(canShowOrbit);
   const [expanded, setExpanded] = useState(false);
   const listRef = useRef(null);
   const hasToggled = useRef(false);
@@ -169,6 +179,9 @@ export default function Projects() {
     });
   };
 
+  // Swapping the orbit for rows changes the page height.
+  useLayoutEffect(() => { ScrollTrigger.refresh(); }, [orbit]);
+
   // The list changes height when expanded, so scroll positions below it need re-measuring.
   useLayoutEffect(() => {
     if (!hasToggled.current) {
@@ -189,11 +202,15 @@ export default function Projects() {
           <p className="section-lede">Things I’ve built while studying, from school systems to personal tools.</p>
         </header>
 
-        <div className="project-grid">
-          {cardProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} onOpen={openDetails} />
-          ))}
-        </div>
+        {orbit ? (
+          <ProjectOrbit projects={cardProjects} paused={Boolean(selected)} onOpen={openDetails} onFail={() => setOrbit(false)} />
+        ) : (
+          <div className="project-grid">
+            {cardProjects.map((project) => (
+              <ProjectCard key={project.id} project={project} onOpen={openDetails} />
+            ))}
+          </div>
+        )}
 
         {extraProjects.length > 0 && (
           <>
