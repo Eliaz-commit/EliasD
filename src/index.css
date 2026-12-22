@@ -347,20 +347,45 @@ html.menu-open { overflow: hidden; }
 .showcase { position: relative; z-index: 1; }
 .stage { position: relative; overflow: clip; background: var(--color-bg); }
 
-/* --size is the letter size of the headline. */
-.hero { --size: min(11vw, 17svh); position: relative; display: flex; min-height: 100svh; flex-direction: column; }
-.hero-half { background: var(--color-bg); }
-.hero-half.is-top { display: flex; flex: 1; align-items: flex-end; padding: calc(var(--nav-height) + 1rem) 4vw 0; }
+/* --size is the letter size of the headline, --rest the height of the bottom half, --photo the size of
+   the photo and --above how much of it is in the top half: down to just under the chin, so the
+   letters never cross the face. */
+.hero {
+  --size: min(9.4vw, 17svh);
+  --rest: calc(var(--size) * .9 + 12rem + 9svh);
+  --photo: min((100svh - var(--rest)) / .745, (96vw - var(--size) * 6.55) / .6);
+  --above: calc(var(--photo) * .745);
+  position: relative;
+}
+.hero-half { position: relative; overflow: hidden; background: var(--color-bg); }
+.hero-half.is-top { display: flex; height: calc(100svh - var(--rest)); align-items: flex-end; padding-inline: 4vw; }
+.hero-half.is-bottom { display: flex; min-height: var(--rest); flex-direction: column; }
 
-.hero-title { margin-left: -.065em; font-size: var(--size); }
+/* Behind the big text, running off the right edge. Its backdrop fades out to the left and below the
+   chin, so the letters over it stay easy to read in both themes. */
+.hero-photo {
+  --fade-down: linear-gradient(#000 66%, transparent 84%);
+  -webkit-mask: linear-gradient(to right, transparent, #000 24%), var(--fade-down);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(to right, transparent, #000 24%) intersect, var(--fade-down);
+  position: absolute;
+  top: calc(100% - var(--above));
+  right: calc(var(--photo) * -.16);
+ 
+  width: var(--photo);
+  max-width: none;
+  height: var(--photo);
+  object-fit: cover;
+}
+.is-bottom .hero-photo { top: calc(var(--above) * -1); }
+
+.hero-title { position: relative; margin-left: -.065em; font-size: var(--size); }
 /* The padding keeps the tight letter spacing from clipping the last letter. */
 .hero-line { display: block; width: max-content; overflow: hidden; padding-right: .06em; white-space: nowrap; }
 .hero-line > span { display: block; }
 .hero-half.is-bottom .hero-title { padding-inline: 4vw; }
 
-/* A small portrait next to the introduction, like a byline. */
-.hero-about { display: flex; align-items: center; gap: 1.5rem; padding: 5svh 4vw; }
-.hero-photo { width: clamp(5.5rem, 15svh, 8.5rem); height: auto; flex: none; aspect-ratio: 1; object-fit: cover; }
+.hero-about { position: relative; display: flex; flex: 1; align-items: center; gap: 1.5rem; padding-inline: 4vw; }
 .hero-summary { max-width: 30rem; color: var(--color-text-muted); font-size: 1.1rem; line-height: 1.6; }
 .hero-summary strong { color: var(--color-text); font-weight: 700; }
 .hero-actions { display: flex; flex: none; flex-wrap: wrap; gap: .75rem; margin-left: auto; }
@@ -423,7 +448,7 @@ html.menu-open { overflow: hidden; }
   .hero-line > span { animation: line-in 1.1s calc(.3s + var(--n, 0) * .09s) var(--ease-out) backwards; }
   .hero-line:nth-child(2) > span { --n: 1; }
   .is-bottom .hero-line > span { --n: 2; }
-  .hero-about, .tech-strip { animation: fade-in 1s .7s var(--ease-out) backwards; }
+  .hero-photo, .hero-about, .tech-strip { animation: fade-in 1s .7s var(--ease-out) backwards; }
 
   .project-wheel { position: absolute; z-index: 5; inset: 0; display: block; background: var(--color-bg); }
   .wheel-card {
@@ -798,12 +823,17 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
 
 /* Phones and upright tablets: the buttons go under the introduction. */
 @media (max-width: 767px), (max-aspect-ratio: 1/1) {
-  .hero { --size: min(11.2vw, 17svh); }
+  .hero {
+    --size: min(11.2vw, 17svh);
+    --rest: calc(var(--size) * .9 + 15.5rem);
+    --photo: min(112vw, 54svh, (100svh - var(--rest) - var(--nav-height) - var(--size) * 1.8) / .75);
+    --above: calc(var(--photo) * .75 + var(--size) * 1.8);
+  }
+  .hero-photo { --fade-down: linear-gradient(transparent, #000 4% 66%, transparent 80%); right: calc(var(--photo) * -.1); }
   .hero-half.is-top { padding-inline: max(1rem, 4vw); }
   .hero-half.is-bottom .hero-title { padding-inline: max(1rem, 4vw); }
-  .hero-about { flex-wrap: wrap; gap: 1.25rem 1rem; padding: 1.75rem max(1rem, 4vw) 2rem; }
-  .hero-photo { width: clamp(5rem, 16vw, 8rem); }
-  .hero-summary { flex: 1; font-size: 1rem; line-height: 1.5; }
+  .hero-about { flex-wrap: wrap; align-content: center; gap: 1.25rem 1rem; padding-inline: max(1rem, 4vw); }
+  .hero-summary { font-size: 1rem; line-height: 1.5; }
   .hero-actions { width: 100%; margin-left: 0; }
   .tech-strip { gap: 1.25rem; padding-left: max(1rem, 4vw); font-size: .85rem; }
   .tech-group { gap: 1.6rem; padding-right: 1.6rem; }
@@ -811,10 +841,8 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
 
 /* Phones held sideways. */
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
-  .hero { --size: min(9vw, 14svh); }
-  .hero-half.is-top { padding-top: calc(var(--nav-height) + .5rem); }
-  .hero-about { flex-wrap: nowrap; padding-block: .75rem; }
-  .hero-photo { width: 4rem; }
+  .hero { --size: min(8.5vw, 14svh); --rest: calc(var(--size) * .9 + 7rem); }
+  .hero-about { flex-wrap: nowrap; }
   .hero-summary { font-size: .9rem; line-height: 1.5; }
   .hero-actions { width: auto; margin-left: auto; }
   .tech-strip { line-height: 2.5rem; }

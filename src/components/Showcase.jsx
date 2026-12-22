@@ -116,18 +116,20 @@ export default function Showcase() {
         {/* The headline is split over both halves, so screen readers get it once, in one piece. */}
         <div className="hero">
           <h1 id="hero-title" className="sr-only">I build web apps for people.</h1>
+          {/* The photo is behind the headline and in both halves, so it parts with them. */}
           <div className="hero-half is-top">
+            <img className="hero-photo" src="/elijah-dacanay.jpg" alt={`Portrait of ${personalInfo.name}`} width="1212" height="1217" fetchPriority="high" />
             <p className="hero-title" aria-hidden="true">
               <span className="hero-line"><span>I build</span></span>
               <span className="hero-line"><span>web apps</span></span>
             </p>
           </div>
           <div className="hero-half is-bottom">
+            <img className="hero-photo" src="/elijah-dacanay.jpg" alt="" width="1212" height="1217" />
             <p className="hero-title" aria-hidden="true">
               <span className="hero-line"><span>for people.</span></span>
             </p>
             <div className="hero-about">
-              <img className="hero-photo" src="/elijah-dacanay.jpg" alt={`Portrait of ${personalInfo.name}`} width="1212" height="1217" fetchPriority="high" />
               <p className="hero-summary">Welcome to my portfolio! I’m <strong>{personalInfo.name}</strong>, an IT student in Manila. Open to internships.</p>
               <div className="hero-actions">
                 <a href="#projects" className="btn btn-primary">View projects</a>
