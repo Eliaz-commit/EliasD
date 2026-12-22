@@ -1,4 +1,4 @@
-// Shown in About. `icon` picks the logo in src/lib/skillIcons.js.
+// Shown in the tech stack page and in About. `icon` picks the logo in src/lib/skillIcons.js.
 export const skills = [
   { name: "HTML", icon: "html" },
   { name: "CSS", icon: "css" },

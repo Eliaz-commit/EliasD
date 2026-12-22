@@ -2,9 +2,10 @@
 
 /*
   Design system
-  - Black and white only. The project pictures are the one place colour appears.
+  - Black and white only. The portrait and the project pictures are where colour appears.
   - Type: Archivo (self-hosted). Headings are its widest, heaviest cut in capitals.
-  - Shape: square corners and solid lines.
+  - Shape: square corners and solid lines. The nav bar is the exception: it keeps the look of the
+    first version (rounded, Space Grotesk, its own off-black/off-white).
   - Pages: .is-flipped swaps black and white for one page (About).
   - Layers: content 1, mobile menu 45, nav 50, message window 60, cursor 100.
 */
@@ -17,7 +18,7 @@
 }
 
 /* Dark is the default; the nav switch adds .light (see ThemeContext.jsx). */
-:root, :root.light .is-flipped, :root.light .hero-intro {
+:root, :root.light .is-flipped {
   color-scheme: dark;
   --color-bg: #000;
   --color-surface: #141414;
@@ -88,7 +89,7 @@ main, footer { position: relative; z-index: 1; }
 .minor-heading { margin-bottom: .75rem; color: var(--color-text); font-size: .9rem; font-weight: 600; letter-spacing: -.01em; }
 
 /* The one display style: widest, heaviest, capitals. */
-.hero-intro h1, .wheel-title, .project-name, .project-nameplate, .section-title, .contact-title {
+.hero-title, .wheel-title, .project-name, .project-nameplate, .section-title, .contact-title {
   font-stretch: 125%;
   font-weight: 900;
   letter-spacing: -.045em;
@@ -148,6 +149,33 @@ main, footer { position: relative; z-index: 1; }
 
 /* ---------- Navigation ---------- */
 
+/* The nav keeps the first version's font, colours and round shapes; the rest of the page doesn't. */
+.site-header {
+  --font-sans: "Space Grotesk Variable", "Space Grotesk", "Arial", sans-serif;
+  --color-bg: #111110;
+  --color-surface: #1b1b1a;
+  --color-border: #31312f;
+  --color-border-strong: #66665f;
+  --color-text: #f2f2ee;
+  --color-text-muted: #b2b2ac;
+  --color-text-dim: #8e8e88;
+  --color-accent: #8aa4ff;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+:root.light .site-header {
+  --color-bg: #f5f5f2;
+  --color-surface: #ecece8;
+  --color-border: #d3d3ce;
+  --color-border-strong: #8c8c87;
+  --color-text: #121211;
+  --color-text-muted: #4e4e4a;
+  --color-text-dim: #6b6b67;
+  --color-accent: #2448c9;
+}
+.site-header .btn { border-radius: 999px; }
+
+
 /* Full-width rail that centers the floating pill; only the pill itself takes clicks. */
 .site-nav {
   position: fixed;
@@ -173,6 +201,8 @@ main, footer { position: relative; z-index: 1; }
   gap: .25rem;
   padding: .35rem;
   border: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+  border-radius: 999px;
+  /* 72% in the first version; more solid here so it looks the same over black and white pages. */
   background: color-mix(in srgb, var(--color-bg) 94%, transparent);
   box-shadow: 0 12px 32px rgb(0 0 0 / 10%), inset 0 1px 0 rgb(255 255 255 / 6%);
   -webkit-backdrop-filter: blur(12px);
@@ -187,6 +217,7 @@ main, footer { position: relative; z-index: 1; }
   flex: none;
   place-items: center;
   margin-right: .35rem;
+  border-radius: 50%;
   background: var(--color-text);
   color: var(--color-bg);
   font-size: .72rem;
@@ -207,6 +238,7 @@ main, footer { position: relative; z-index: 1; }
   bottom: 0;
   left: 0;
   width: var(--w, 0px);
+  border-radius: 999px;
   background: color-mix(in srgb, var(--color-text) 9%, transparent);
   opacity: 0;
   transform: translateX(var(--x, 0px));
@@ -223,6 +255,7 @@ main, footer { position: relative; z-index: 1; }
   min-height: 40px;
   align-items: center;
   padding: 0 1rem;
+  border-radius: 999px;
   color: var(--color-text-muted);
   font-size: .85rem;
   font-weight: 500;
@@ -241,6 +274,7 @@ main, footer { position: relative; z-index: 1; }
   place-items: center;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: transparent;
   color: var(--color-text);
   cursor: pointer;
@@ -306,42 +340,64 @@ main, footer { position: relative; z-index: 1; }
 /* Page behind the open menu doesn't scroll (Lenis is also paused when it's running). */
 html.menu-open { overflow: hidden; }
 
-/* ---------- Opening scene: photo, project wheel, project pages ---------- */
+/* ---------- Opening scene: photo, tech stack, project wheel, project pages ---------- */
 
-/* Showcase.jsx sets --open (0-1, first page parting), --roll (0-1, wheel rolling away), --offset per
-   project page and --card-w. The rules here are the still version; motion is added below. */
+/* Showcase.jsx sets --open (0-1, page parting) on the first page and the tech stack, --roll (0-1,
+   wheel rolling away), --offset per project page and --card-w. The rules here are the still
+   version; motion is added below. */
 .showcase { position: relative; z-index: 1; }
 .stage { position: relative; overflow: clip; background: var(--color-bg); }
 
-.hero-door, .hero-photo { position: absolute; top: 0; height: 100svh; }
-.hero-door { left: 0; width: 54%; background: var(--color-bg); }
-.hero-photo { right: 0; width: 46%; overflow: hidden; background: var(--color-panel); }
-.hero-photo img { position: absolute; bottom: 0; left: 50%; width: 110%; max-width: none; height: auto; transform: translateX(-50%); }
+/* The photo is a framed tile locked into the headline: --size is the letter size, and the tile is
+   exactly as wide as two lines are tall. */
+.hero { --size: min(10.7vw, 20svh); position: relative; display: flex; height: 100svh; flex-direction: column; }
+.hero-half { padding-inline: 4vw; background: var(--color-bg); }
+.hero-half.is-top { display: flex; min-height: 0; flex: 1; align-items: flex-end; gap: calc(var(--size) * .2); padding-top: calc(var(--nav-height) + 1.25rem); }
+.hero-half.is-bottom { padding-bottom: 5vh; }
 
-.hero-intro {
-  position: relative;
-  z-index: 35;
-  display: flex;
-  width: 54%;
-  height: 100svh;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 2rem;
-  padding: calc(var(--nav-height) + 5vh) 1.5rem 7vh max(1.5rem, 4vw);
-  pointer-events: none;
-  /* Inverts whatever is behind it, so the headline flips colour where it crosses onto the photo.
-     That is why it uses the dark palette in both themes. */
-  color: var(--color-text);
-  mix-blend-mode: difference;
-}
-.hero-intro h1 { font-size: min(6.9vw, 15svh); }
-.hero-line { display: block; width: max-content; overflow: hidden; padding-bottom: .04em; white-space: nowrap; }
+.hero-photo { width: calc(var(--size) * 1.8); height: 100%; max-height: calc(var(--size) * 3.1); flex: none; margin: 0; overflow: hidden; }
+.hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 48% 30%; }
+
+.hero-title { font-size: var(--size); }
+/* The padding keeps the tight letter spacing from clipping the last letter. */
+.hero-line { display: block; width: max-content; overflow: hidden; padding-right: .06em; white-space: nowrap; }
 .hero-line > span { display: block; }
-.hero-about { max-width: 25rem; }
-.hero-summary { margin-bottom: 1.75rem; color: var(--color-text-muted); font-size: 1.1rem; line-height: 1.6; }
+.hero-half.is-bottom .hero-title { margin-left: -.065em; padding-top: calc(var(--size) * .08); }
+
+.hero-about { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; padding-top: 4.5vh; }
+.hero-summary { max-width: 30rem; color: var(--color-text-muted); font-size: 1.1rem; line-height: 1.6; }
 .hero-summary strong { color: var(--color-text); font-weight: 700; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-.hero-intro a { pointer-events: auto; }
+.hero-actions { display: flex; flex: none; flex-wrap: wrap; gap: .75rem; }
+
+.tech-stack { position: relative; padding-block: 5rem; background: var(--color-bg); }
+.tech-half { display: flex; flex-direction: column; background: var(--color-bg); }
+.tech-half.is-top { justify-content: flex-end; }
+.tech-half .section-title { margin-bottom: clamp(1.75rem, 6vh, 4rem); padding-inline: 4vw; }
+
+.tech-row { --chip-gap: 1rem; overflow: hidden; }
+/* Room so a hovered chip can grow without being clipped. */
+.tech-track { display: flex; width: max-content; padding-block: .5rem; animation: tech-scroll 50s linear infinite; }
+.tech-row.is-reversed .tech-track { animation-direction: reverse; animation-duration: 56s; }
+.tech-row:hover .tech-track { animation-play-state: paused; }
+.tech-group { display: flex; flex: none; gap: var(--chip-gap); padding-right: var(--chip-gap); }
+.tech-chip {
+  display: inline-flex;
+  height: clamp(4rem, 12vh, 6.5rem);
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0 2.25rem;
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  font-size: clamp(1.15rem, 1.9vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  transition: background-color .25s var(--ease-out), border-color .25s var(--ease-out), color .25s var(--ease-out), transform .3s var(--ease-out);
+}
+.tech-chip svg { width: 1.3em; height: 1.3em; flex: none; }
+.tech-chip:hover { border-color: var(--color-text); background: var(--color-text); color: var(--color-bg); transform: scale(1.05); }
+@keyframes tech-scroll { to { transform: translateX(-50%); } }
 
 .project-wheel { display: none; }
 
@@ -374,7 +430,8 @@ html.menu-open { overflow: hidden; }
 .project-media { display: grid; place-items: center; background: var(--color-panel); }
 .project-picture { width: 86%; overflow: hidden; outline: 1px solid rgb(127 127 127 / .35); aspect-ratio: 16 / 10; cursor: pointer; }
 
-.projects-anchor { position: absolute; top: 100svh; }
+.projects-anchor, .tech-anchor { position: absolute; top: 200svh; }
+.tech-anchor { top: 100svh; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Stays pinned for its whole timeline, plus one screen in which About covers it. */
@@ -382,16 +439,21 @@ html.menu-open { overflow: hidden; }
   .stage { position: sticky; top: 0; height: 100svh; }
   .projects-anchor { top: calc((var(--first) + .1) * 100svh); }
 
-  /* The first page parts: words up, photo down. */
-  .hero-door, .hero-photo { z-index: 30; }
-  .hero-door, .hero-intro { transform: translateY(calc(var(--open, 0) * -101%)); }
-  .hero-photo { transform: translateY(calc(var(--open, 0) * 101%)); }
+  .tech-anchor { top: calc(var(--tech) * 100svh); }
 
-  .hero-photo img { animation: photo-in 1.2s .1s var(--ease-out) backwards; }
-  .hero-line > span { animation: line-in 1.1s calc(.15s + var(--n, 0) * .09s) var(--ease-out) backwards; }
+  /* The first page and the tech stack part in the middle: top half left, bottom half right. */
+  .hero, .tech-stack { position: absolute; z-index: 30; inset: 0; }
+  .tech-stack { z-index: 20; display: grid; padding: 0; background: none; grid-template-rows: 58% 42%; }
+  .hero, .tech-stack { pointer-events: none; }
+  .hero-half, .tech-half { pointer-events: auto; will-change: transform; }
+  .is-top { transform: translateX(calc(var(--open, 0) * -100.2%)); }
+  .is-bottom { transform: translateX(calc(var(--open, 0) * 100.2%)); }
+
+  .hero-photo { animation: photo-in 1.1s .1s var(--ease-page) backwards; }
+  .hero-line > span { animation: line-in 1.1s calc(.3s + var(--n, 0) * .09s) var(--ease-out) backwards; }
   .hero-line:nth-child(2) > span { --n: 1; }
-  .hero-line:nth-child(3) > span { --n: 2; }
-  .hero-about { animation: fade-in 1s .5s var(--ease-out) backwards; }
+  .is-bottom .hero-line > span { --n: 2; }
+  .hero-about { animation: fade-in 1s .7s var(--ease-out) backwards; }
 
   .project-wheel { position: absolute; z-index: 5; inset: 0; display: block; background: var(--color-bg); }
   .wheel-card {
@@ -426,7 +488,7 @@ html.menu-open { overflow: hidden; }
   .project-page:nth-of-type(odd) .project-media, .project-page:nth-of-type(even) .project-info { --side: -1; }
 }
 
-@keyframes photo-in { from { transform: translate(-50%, 100%); } }
+@keyframes photo-in { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes line-in { from { transform: translateY(105%); } }
 
@@ -745,12 +807,6 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
 
 /* Phones: the halves are top and bottom, and slide sideways instead. */
 @media (max-width: 767px) {
-  .hero-door { width: 100%; height: 51svh; }
-  .hero-photo { top: 51svh; width: 100%; height: 49svh; }
-  .hero-photo img { width: auto; height: 104%; }
-  .hero-intro { width: 100%; height: 51svh; justify-content: flex-start; gap: 1.1rem; padding: calc(var(--nav-height) + 1.75rem) 1rem 0; }
-  .hero-intro h1 { font-size: min(10.8vw, 7.6svh); }
-  .hero-summary { margin-bottom: 1rem; font-size: 1rem; line-height: 1.5; }
 
   .project-page { grid-template: auto 1fr / 1fr; }
   .project-page .project-media { order: -1; }
@@ -764,16 +820,27 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
 }
 /* Short phones: everything on a page still fits. The tech list is also in the details window. */
 @media (max-width: 767px) and (max-height: 739px) {
-  .hero-door, .hero-intro { height: 58svh; }
-  .hero-photo { top: 58svh; height: 42svh; }
   .project-media { padding: 1.25rem 0 1rem; }
   .project-info { padding-top: 1.25rem; }
   .project-tech { display: none; }
 }
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  .hero-door, .hero-intro { transform: translateX(calc(var(--open, 0) * -101%)); }
-  .hero-photo { transform: translateX(calc(var(--open, 0) * 101%)); }
   .project-page > * { transform: translateX(calc(var(--offset, 1) * var(--side) * 100.2%)); }
+}
+
+/* Phones and upright tablets: the photo is a wide tile above the headline. */
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .hero { --size: min(10.8vw, 7.6svh); }
+  .hero-half { padding-inline: max(1rem, 4vw); }
+  .hero-half.is-top { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 1.5rem; padding-top: calc(var(--nav-height) + 1.75rem); }
+  .hero-photo { width: auto; max-width: 100%; height: auto; max-height: 46svh; flex: 0 1 auto; min-height: 0; aspect-ratio: 1.25; }
+  .hero-photo img { object-position: 50% 18%; }
+  .hero-half.is-bottom .hero-title { margin-left: 0; }
+  .hero-about { flex-direction: column; align-items: flex-start; gap: 1.1rem; padding-top: 1.1rem; }
+  .hero-summary { font-size: 1rem; line-height: 1.5; }
+  .hero-actions { width: 100%; }
+  .tech-row { --chip-gap: .7rem; }
+  .tech-chip { height: 4rem; gap: .7rem; padding: 0 1.4rem; }
 }
 
 @media (max-width: 479px) {
@@ -785,4 +852,8 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  /* Without motion, show one copy of each row as a wrapped set of chips. */
+  .tech-track { width: auto; animation: none; }
+  .tech-group { flex: 1; flex-wrap: wrap; padding: 0 4vw; }
+  .tech-group[aria-hidden] { display: none; }
 }
