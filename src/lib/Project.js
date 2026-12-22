@@ -17,6 +17,7 @@ export class Project {
   #features;
   #technologies;
   #image;
+  #altImage;
   #githubUrl;
   #liveUrl;
   #year;
@@ -30,6 +31,7 @@ export class Project {
     features = [],
     technologies = [],
     image = null,
+    altImage = null,
     githubUrl = null,
     liveUrl = null,
     year,
@@ -42,6 +44,7 @@ export class Project {
     this.#features = Object.freeze([...features]);
     this.#technologies = Object.freeze([...technologies]);
     this.#image = image;
+    this.#altImage = altImage;
     this.#githubUrl = githubUrl;
     this.#liveUrl = liveUrl;
     this.#year = year;
@@ -54,6 +57,7 @@ export class Project {
   get features() { return this.#features; }
   get technologies() { return this.#technologies; }
   get image() { return this.#image; }
+  get altImage() { return this.#altImage; }
   get githubUrl() { return this.#githubUrl; }
   get liveUrl() { return this.#liveUrl; }
   get year() { return this.#year; }
@@ -63,11 +67,6 @@ export class Project {
 
   /** "Food & Dining / Full-Stack Web App" -> "Food & Dining", for the compact card label. */
   get primaryCategory() { return this.#category.split(" / ")[0]; }
-
-  /** Short monogram for cards without a screenshot, e.g. "Academic Management System" -> "AM". */
-  get monogram() {
-    return this.#name.split(/[\s-]+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
-  }
 
   get hasCode() { return isRealUrl(this.#githubUrl); }
   get hasLiveDemo() { return isRealUrl(this.#liveUrl); }

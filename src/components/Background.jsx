@@ -1,4 +1,5 @@
 import { certificates, education, journeyItems } from "../data/journey";
+import PageWipe from "./PageWipe";
 
 const isRealUrl = (url) => Boolean(url) && !url.startsWith("YOUR_");
 
@@ -6,6 +7,7 @@ const isRealUrl = (url) => Boolean(url) && !url.startsWith("YOUR_");
 export default function Background() {
   return (
     <section id="background" className="page-section" aria-labelledby="background-title">
+      <PageWipe />
       <div className="section-container">
         <header className="section-heading">
           <h2 id="background-title" className="section-title">Background</h2>

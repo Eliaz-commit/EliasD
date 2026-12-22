@@ -1,6 +1,6 @@
 # Elijah Ashby Dacanay — Portfolio
 
-Personal portfolio built with React and Vite, animated with GSAP and Lenis. The site uses a monochrome palette with one cobalt accent, a dark theme by default with a light mode switch, responsive layouts, and reduced-motion support.
+Personal portfolio built with React and Vite, animated with GSAP and Lenis. The site is black and white, with a dark theme by default with a light mode switch, responsive layouts, and reduced-motion support.
 
 ## Requirements
 
@@ -32,8 +32,8 @@ Link previews use `public/og-image.png`. On Vercel its full URL is filled in aut
 - Personal details, navigation, resume, and contact form: `src/data/personal.js`
 - Project records (including the featured project's case-study notes): `src/data/projects.js`
 - Education, timeline, and certificate records: `src/data/journey.js`
-- Tech stack that orbits the planet in the hero, and its captions: `src/data/skills.js`
-- Portrait (About section): `public/elijah-dacanay.jpg`
+- Tech stack shown in About: `src/data/skills.js`
+- Portrait: `public/elijah-cutout.webp` (background removed) on the first page; the original is `public/elijah-dacanay.jpg`
 - Link-preview image: `public/og-image.png`
 
 Still to fill in:

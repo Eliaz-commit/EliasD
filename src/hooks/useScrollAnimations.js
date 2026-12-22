@@ -7,7 +7,6 @@ import { startSmoothScroll } from "../lib/smoothScroll";
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const EASE = "expo.out";
-const WIPE = "expo.inOut";
 
 // Reveal animations play once, the first time something scrolls into view, and then stay put.
 // (Replaying them every time made content vanish and reappear while reading.)
@@ -31,21 +30,29 @@ function splitWords(target, vars) {
   });
 }
 
-function animateBackground() {
-  // The glow drifts on its own (CSS) and also travels as you move down the page.
-  const page = { trigger: document.documentElement, start: "top top", end: "bottom bottom", scrub: 1.5 };
-  gsap.to(".ambient-orb-1", { xPercent: -45, yPercent: 120, ease: "none", scrollTrigger: page });
-  gsap.to(".ambient-orb-2", { xPercent: 50, yPercent: -90, ease: "none", scrollTrigger: page });
-  gsap.to(".ambient-orb-3", { xPercent: -30, yPercent: -140, scale: 1.4, ease: "none", scrollTrigger: page });
-}
+function animatePages() {
+  gsap.utils.toArray(".page-section").forEach((page) => {
+    // Columns climb while this page scrolls in, each set at its own pace.
+    const sets = page.querySelectorAll(".page-wipe-set");
+    sets.forEach((set, i) => {
+      // With a flash set, it goes first and the page's own colour follows.
+      const start = sets.length > 1 && i > 0 ? "top 72%" : "top bottom";
+      const end = sets.length > 1 && i === 0 ? "top 62%" : "top 30%";
+      gsap.fromTo(set.children, { scaleY: 0 }, {
+        scaleY: 1, ease: "none", stagger: { each: 0.05, from: "random" },
+        scrollTrigger: { trigger: page, start, end, scrub: 0.4 },
+      });
+    });
 
-function animateHero() {
-  // On load.
-  splitLines(".hero-intro h1", { delay: 0.15 });
-  gsap.from([".hero-eyebrow", ".hero-summary", ".hero-actions"], {
-    opacity: 0, y: 18, duration: 1, stagger: 0.12, delay: 0.35, ease: EASE,
+    // The page being covered lags behind, so the next one slides over it.
+    const covered = page.previousElementSibling?.querySelector(":scope > .section-container");
+    if (covered) {
+      gsap.fromTo(covered, { y: 0 }, {
+        y: () => window.innerHeight * 0.4, ease: "none",
+        scrollTrigger: { trigger: page, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
+      });
+    }
   });
-  gsap.from(".orbit", { opacity: 0, scale: 0.86, duration: 1.8, ease: EASE });
 }
 
 function animateText() {
@@ -55,11 +62,6 @@ function animateText() {
 
   gsap.utils.toArray(".section-lede").forEach((lede) => {
     splitWords(lede, { delay: 0.15, scrollTrigger: { trigger: lede, start: "top 90%", ...ONCE } });
-  });
-
-  gsap.fromTo(".about-portrait", { clipPath: "inset(100% 0% 0% 0%)" }, {
-    clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: WIPE,
-    scrollTrigger: { trigger: ".about-layout", start: "top 80%", ...ONCE },
   });
 
   // About statement: words brighten as you scroll through it, and stay bright afterwards.
@@ -78,14 +80,6 @@ function animateText() {
 }
 
 function animateLayout() {
-  // Divider lines between sections draw in from the left.
-  gsap.utils.toArray(".page-section + .page-section").forEach((section) => {
-    gsap.fromTo(section, { "--line-progress": 0 }, {
-      "--line-progress": 1, duration: 1.4, ease: WIPE,
-      scrollTrigger: { trigger: section, start: "top 92%", ...ONCE },
-    });
-  });
-
   // Timeline: the line fills as you read down and each dot lights up as the line reaches it.
   // The line runs from the first dot to the last, and the dots are lit from the line's own
   // position, so they stay in step. It follows the scroll both ways on purpose; it shows where you are.
@@ -143,8 +137,7 @@ export function useScrollAnimations() {
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const stopSmoothScroll = startSmoothScroll();
 
-      animateBackground();
-      animateHero();
+      animatePages();
       animateText();
       animateLayout();
 

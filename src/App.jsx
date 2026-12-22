@@ -1,11 +1,9 @@
 import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
+import Showcase from "./components/Showcase";
 import About from "./components/About";
-import Projects from "./components/Projects";
 import Background from "./components/Background";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
-import CursorGrid from "./components/CursorGrid";
 import CustomCursor from "./components/CustomCursor";
 import { useScrollAnimations } from "./hooks/useScrollAnimations";
 
@@ -14,11 +12,9 @@ function App() {
 
   return (
     <>
-      <CursorGrid />
       <Navbar />
       <main>
-        <Hero />
-        <Projects />
+        <Showcase />
         <About />
         <Background />
         <Contact />

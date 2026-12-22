@@ -24,7 +24,7 @@ export function ThemeProvider({ children }) {
     root.style.colorScheme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute(
       "content",
-      theme === "light" ? "#f5f5f2" : "#111110",
+      theme === "light" ? "#ffffff" : "#000000",
     );
 
     if (savedTheme) {

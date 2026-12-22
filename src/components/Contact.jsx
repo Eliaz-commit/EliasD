@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { TbArrowRight, TbArrowUpRight, TbBrandGithub, TbBrandLinkedin, TbChevronUp, TbMail, TbMinus, TbX } from "react-icons/tb";
 import { personalInfo } from "../data/personal";
 import { ContactFormValidator } from "../lib/validators";
+import PageWipe from "./PageWipe";
 
 const handle = (url) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
@@ -185,6 +186,7 @@ export default function Contact() {
 
   return (
     <section id="contact" className="page-section" aria-labelledby="contact-title">
+      <PageWipe flash />
       <div className="section-container contact-layout">
         <div className="contact-intro">
           <h2 id="contact-title" className="section-title contact-title">Let’s work together.</h2>

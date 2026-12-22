@@ -1,6 +1,6 @@
 import { FeaturedProject, Project } from "../lib/Project";
 
-export const featuredProjects = [
+const featuredProjects = [
   new FeaturedProject({
     id: "aconite-restaurant",
     name: "Aconite Restaurant",
@@ -20,6 +20,7 @@ export const featuredProjects = [
     outcome: null,
     technologies: ["Node.js", "Express", "MongoDB", "JavaScript", "Bootstrap"],
     image: "/aconite-restaurant.png",
+    altImage: "/aconite-dish.jpg", // second picture in the ring
     githubUrl: "YOUR_GITHUB_URL",
     liveUrl: null,
     year: 2026,
@@ -42,13 +43,14 @@ export const featuredProjects = [
     outcome: null,
     technologies: ["TypeScript", "React Native", "Expo", "Next.js", "Supabase", "PostgreSQL"],
     image: "/akyatph.jpg",
+    altImage: "/akyatph-dashboard.jpg",
     githubUrl: "https://github.com/Eliaz-commit/AKYAT-PH",
     liveUrl: null,
     year: 2026,
   }),
 ];
 
-export const otherProjects = [
+const otherProjects = [
   new Project({
     id: "c-link",
     name: "C-Link",
@@ -68,6 +70,5 @@ export const otherProjects = [
   }),
 ];
 
-export const projectArchive = [
-  { name: "C-Link", year: 2026, category: "Transportation", technologies: ["React", "PHP", "MySQL"], url: "YOUR_GITHUB_URL" },
-];
+// In the order they appear on the site.
+export const projects = [...featuredProjects, ...otherProjects];
