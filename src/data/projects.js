@@ -24,6 +24,28 @@ export const featuredProjects = [
     liveUrl: null,
     year: 2026,
   }),
+  new FeaturedProject({
+    id: "akyatph",
+    name: "AkyatPH",
+    category: "Travel / Mobile and Web App",
+    description: "An app for finding and booking guided climbs in the Philippines, with a web dashboard where tour operators run their trips, permits, and guides.",
+    // What the app lets people do.
+    features: [
+      "Browse trails with maps and elevation profiles, then pick a date and book",
+      "Follow each booking, from payment to permit status",
+      "Identify plants on the trail from a photo",
+      "Share summit logs, join hiking groups, and earn summit badges",
+      "Run trips, permits, guides, and staff from the operator dashboard",
+    ],
+    // Fill these in to finish the case study; each one stays hidden while it's null.
+    role: null,
+    outcome: null,
+    technologies: ["TypeScript", "React Native", "Expo", "Next.js", "Supabase", "PostgreSQL"],
+    image: "/akyatph.jpg",
+    githubUrl: "https://github.com/Eliaz-commit/AKYAT-PH",
+    liveUrl: null,
+    year: 2026,
+  }),
 ];
 
 export const otherProjects = [
