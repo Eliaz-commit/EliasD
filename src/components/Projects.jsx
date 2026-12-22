@@ -203,7 +203,7 @@ export default function Projects() {
         </header>
 
         {orbit ? (
-          <ProjectOrbit projects={cardProjects} paused={Boolean(selected)} onOpen={openDetails} onFail={() => setOrbit(false)} />
+          <ProjectOrbit projects={cardProjects} openId={selected?.id} onOpen={openDetails} onFail={() => setOrbit(false)} />
         ) : (
           <div className="project-grid">
             {cardProjects.map((project) => (

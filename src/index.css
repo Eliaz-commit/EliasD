@@ -517,31 +517,18 @@ html.menu-open { overflow: hidden; }
 
 /* ---------- Projects ---------- */
 
-/* 3D orbit (lib/orbitScene.js draws the canvas; the text and buttons are ordinary HTML). */
-.orbit { display: grid; gap: 1.5rem; }
-.orbit-stage { position: relative; height: clamp(340px, 46vw, 560px); }
+/* 3D orbit, drawn by lib/orbitScene.js. */
+/* Wider than the text column, so cards can swing out; the 8px leaves room for a scrollbar. */
+.orbit-stage { position: relative; height: clamp(340px, 46vw, 560px); margin-inline: calc(8px - (100vw - min(100vw - 3rem, 1120px)) / 2); }
 .orbit-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .orbit-canvas.is-over-card { cursor: pointer; }
 .orbit-canvas.is-dragging { cursor: grabbing; }
-/* Sits exactly over the front card and shows only while it morphs into the dialog (lib/morph.js). */
+/* Placed exactly over a card, and shows only while it morphs into the dialog (lib/morph.js). */
 .orbit-proxy { position: absolute; visibility: hidden; object-fit: cover; object-position: top; pointer-events: none; }
 .orbit-proxy[style*="view-transition-name"] { visibility: visible; }
 
-.orbit-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; }
-.orbit-button { border: 1px solid var(--color-border); }
-.orbit-button svg { width: 1.1rem; height: 1.1rem; }
-.orbit-names { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; margin-inline: .5rem; }
-.orbit-name { min-height: 2.5rem; padding: 0 .9rem; border: 0; border-bottom: 1px solid transparent; background: none; color: var(--color-text-dim); font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer; transition: color .25s ease, border-color .25s ease; }
-.orbit-name:hover, .orbit-name.is-active { color: var(--color-text); }
-.orbit-name.is-active { border-color: var(--color-accent); }
-
-.orbit-panels { display: grid; margin-top: 1rem; }
-.orbit-panel { display: grid; grid-area: 1 / 1; align-content: start; justify-items: center; gap: 1rem; text-align: center; opacity: 0; transform: translateY(10px); transition: opacity .25s ease, transform .5s var(--ease-out); }
-.orbit-panel.is-active { opacity: 1; transform: none; transition-delay: .12s; }
-.orbit-panel h3 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 600; letter-spacing: -.05em; line-height: 1.05; }
-.orbit-panel .project-card-text { max-width: 40rem; text-wrap: balance; }
-.orbit-panel .chip-list { justify-content: center; }
-.orbit-panel .btn { margin-top: .5rem; }
+.orbit-keys button { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); }
+.orbit-keys button:not(:focus-visible) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Rows, for browsers without WebGL: picture on one side, text on the other, swapping sides each row.
    Details open in a dialog. */
@@ -921,7 +908,6 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
 
   .project-card, .project-card.is-compact { grid-template-columns: 1fr; gap: 1.5rem; }
   .orbit-stage { margin-inline: -1rem; height: min(92vw, 420px); }
-  .orbit-names { order: 1; width: 100%; margin: 0; }
   .project-row { grid-template-columns: 1fr auto; gap: .5rem 1rem; }
   .project-row .project-row-year { grid-column: 1; grid-row: 1; }
   .project-row > div { grid-column: 1 / -1; grid-row: 2; }

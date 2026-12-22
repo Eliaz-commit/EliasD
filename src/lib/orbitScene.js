@@ -1,5 +1,6 @@
 // The 3D project orbit (Three.js): project pictures circling a dotted planet.
-// Loaded on demand by ProjectOrbit.jsx, which owns the text and the buttons.
+// It never stops turning by itself; a drag or flick only changes its speed for a moment.
+// Loaded on demand by ProjectOrbit.jsx.
 import {
   BufferGeometry, CanvasTexture, Color, EdgesGeometry, Float32BufferAttribute, Group, LineBasicMaterial, LineLoop,
   LineSegments, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, Raycaster,
@@ -13,7 +14,8 @@ const CARD_W = 4.6;      // same 16:10 shape as the screenshots
 const CARD_H = CARD_W / 1.6;
 const DEPTH = 2.7;       // orbit radius toward the camera
 const PLANET = 2.3;
-const AUTO_SPEED = 0.2;  // radians per second
+const AUTO_SPEED = -0.22; // radians per second
+const MAX_SPEED = 5;
 const DRAG_START = 6;    // px of movement before a press counts as a drag
 
 function dotTexture() {
@@ -38,11 +40,12 @@ function planetGeometry(count) {
   return new BufferGeometry().setAttribute("position", new Float32BufferAttribute(points, 3));
 }
 
-// `items`: [{ image, proxy }]. `proxy` is a hidden DOM picture kept exactly over the front card,
+// `items`: [{ image, proxy }]. `proxy` is a hidden DOM picture placed over its card when needed,
 // so the details dialog has a real element to grow out of (see morph.js).
-export function createOrbit({ canvas, items, reduceMotion, onActive, onSelect, onGrab, onLost }) {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+export function createOrbit({ canvas, items, reduceMotion, onSelect, onLost }) {
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+  // Sharper than this costs a lot of drawing and is hard to notice in motion.
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 100);
@@ -94,36 +97,49 @@ export function createOrbit({ canvas, items, reduceMotion, onActive, onSelect, o
 
   let destroyed = false;
   let dirty = true;
-  let angle = 0;       // rotation of the whole orbit
-  let target = 0;      // where it settles when it isn't being dragged or playing
-  let playing = false; // circling by itself
-  let held = false;    // playing, but paused while the pointer rests on it or the dialog is open
-  let frozen = false;  // the dialog covers the page: stop drawing once settled
+  let angle = 0;         // rotation of the whole orbit
+  let speed = 0;         // current speed; eases toward the cruising speed
+  let target = null;     // angle to glide to while holding a project at the front
+  let holding = false;   // a project is open or has keyboard focus
+  let held = 0;          // which one
+  let resumeAt = 0;      // time to start turning again after holding
   let visible = false;
   let intro = reduceMotion ? 1 : 0; // entrance: cards swing out from the planet
-  let active = -1;
   let width = 1;
   let height = 1;
-  let spread = 5.5;    // orbit radius sideways
+  let spread = 5.5;      // orbit radius sideways
   let press = null;
+  const cruise = reduceMotion ? 0 : AUTO_SPEED;
 
-  const snap = (value) => Math.round(value / step) * step;
-  const frontIndex = () => ((Math.round(-angle / step) % items.length) + items.length) % items.length;
-
-  // Turn the shortest way round to a project.
-  const goTo = (index) => {
+  // Stop, and glide the short way round until this project is at the front.
+  const hold = (index) => {
     const raw = -index * step;
     target = raw + Math.round((angle - raw) / TAU) * TAU;
+    holding = true;
+    held = index;
+    speed = 0;
     if (reduceMotion) angle = target;
     dirty = true;
   };
-  const stepBy = (direction) => {
-    target = snap(target) - direction * step;
-    if (reduceMotion) angle = target;
-    dirty = true;
+  const resume = () => {
+    if (!holding) return;
+    holding = false;
+    resumeAt = performance.now() + 600; // let the dialog finish shrinking back onto its card first
   };
 
   /* ---------- Layout and drawing ---------- */
+
+  // The widest orbit whose cards stay fully on the canvas all the way round.
+  const fitSpread = (distance, slopeX) => {
+    let widest = 6.2;
+    for (let a = 0.6; a < 2.2; a += 0.05) {
+      const yaw = Math.sin(a) * 0.55;
+      const edge = (CARD_W / 2) * Math.cos(yaw);
+      const depth = distance - Math.cos(a) * DEPTH - (CARD_W / 2) * Math.sin(yaw);
+      widest = Math.min(widest, ((depth * slopeX) / 2 - edge) / Math.sin(a));
+    }
+    return Math.max(3.2, widest);
+  };
 
   const resize = () => {
     width = canvas.clientWidth || 1;
@@ -132,10 +148,10 @@ export function createOrbit({ canvas, items, reduceMotion, onActive, onSelect, o
     camera.aspect = width / height;
     // Back the camera off until the front card takes this share of the width.
     const narrow = width < 700;
-    const share = narrow ? 0.76 : 0.5;
+    const share = narrow ? 0.76 : Math.min(0.5, 560 / width);
     const slope = 2 * Math.tan((FOV * Math.PI) / 360);
     const distance = Math.max(CARD_W / (share * slope * camera.aspect), CARD_H / (0.72 * slope)) + DEPTH;
-    spread = narrow ? 3.9 : 5.5;
+    spread = narrow ? 3.9 : fitSpread(distance, slope * camera.aspect);
     path.scale.set(spread, 1, DEPTH);
     camera.position.set(0, Math.sin(PITCH) * distance, Math.cos(PITCH) * distance);
     camera.lookAt(0, 0, 0);
@@ -166,19 +182,12 @@ export function createOrbit({ canvas, items, reduceMotion, onActive, onSelect, o
       card.position.set(Math.sin(a) * spread * eased, 0, Math.cos(a) * DEPTH);
       card.rotation.set(-PITCH, Math.sin(a) * 0.55, 0); // front card is parallel to the screen
       card.scale.setScalar(0.4 + 0.6 * eased);
-      const opacity = (0.3 + 0.7 * Math.min(1, front * 1.15)) * eased;
+      const opacity = (0.3 + 0.7 * front * front * (3 - 2 * front)) * eased;
       material.opacity = loaded * opacity;
       border.opacity = opacity;
     });
     path.material.opacity = 0.45 * eased;
     renderer.render(scene, camera);
-
-    const next = frontIndex();
-    placeProxy(next);
-    if (next !== active) {
-      active = next;
-      onActive(next);
-    }
   };
 
   let previous = 0;
@@ -188,20 +197,29 @@ export function createOrbit({ canvas, items, reduceMotion, onActive, onSelect, o
     const dt = Math.min((now - previous) / 1000, 0.05);
     previous = now;
 
-    if (intro < 1) intro = Math.min(1, intro + dt / 1.8);
-    if (!press?.dragging) {
-      if (playing && !held && intro === 1) {
-        angle -= AUTO_SPEED * dt;
-        target = snap(angle);
-      } else {
-        angle += (target - angle) * (1 - Math.exp(-dt * 6));
+    if (intro < 1) intro = Math.min(1, intro + dt / 2);
+    if (target !== null) {
+      angle += (target - angle) * (1 - Math.exp(-dt * 5));
+      if (Math.abs(target - angle) < 0.0005) {
+        angle = target;
+        if (!holding && now > resumeAt) target = null;
       }
+    } else if (press?.dragging) {
+      // Trail the pointer slightly, which irons out uneven mouse and touch events.
+      const next = angle + (press.goal - angle) * (1 - Math.exp(-dt * 18));
+      if (dt > 0) speed += ((next - angle) / dt - speed) * 0.3;
+      angle = next;
+    } else {
+      speed += (cruise - speed) * (1 - Math.exp(-dt * 1.6));
+      angle += speed * dt;
     }
-    const settled = Math.abs(target - angle) < 0.0005 && intro === 1 && !press;
-    if (settled && !dirty && (frozen || reduceMotion)) return;
+
+    const still = angle === target || (reduceMotion && Math.abs(speed) < 0.001 && !press);
+    if (still && !dirty && (holding || reduceMotion)) return;
     if (!reduceMotion) planet.rotation.y += dt * 0.12;
     dirty = false;
     draw();
+    if (target !== null) placeProxy(held); // the dialog shrinks back to wherever the card is now
   };
 
   const run = () => {
@@ -222,50 +240,41 @@ export function createOrbit({ canvas, items, reduceMotion, onActive, onSelect, o
 
   const handleDown = (event) => {
     if (event.button !== 0 || !event.isPrimary) return;
-    press = { x: event.clientX, lastX: event.clientX, lastTime: event.timeStamp, angle, velocity: 0, dragging: false };
+    press = { x: event.clientX, start: angle, goal: angle, dragging: false };
   };
   const handleMove = (event) => {
-    if (!press || !event.isPrimary) {
+    if (!event.isPrimary) return;
+    if (!press) {
       if (event.pointerType === "mouse") canvas.classList.toggle("is-over-card", pick(event) !== null);
       return;
     }
     const moved = event.clientX - press.x;
     if (!press.dragging && Math.abs(moved) > DRAG_START) {
       press.dragging = true;
-      press.angle = angle - (moved / width) * Math.PI;
+      press.x = event.clientX;
+      press.start = angle;
+      press.goal = angle;
+      target = null;
       canvas.setPointerCapture(event.pointerId);
       canvas.classList.add("is-dragging");
-      onGrab();
     }
-    if (!press.dragging) return;
-    const elapsed = Math.max(event.timeStamp - press.lastTime, 1);
-    const change = ((event.clientX - press.lastX) / width) * Math.PI;
-    press.velocity = press.velocity * 0.6 + (change / elapsed) * 1000 * 0.4;
-    press.lastX = event.clientX;
-    press.lastTime = event.timeStamp;
-    angle = press.angle + (moved / width) * Math.PI;
-    target = angle;
+    if (press.dragging) press.goal = press.start + ((event.clientX - press.x) / width) * Math.PI;
   };
   const release = (event) => {
     if (!press) return;
-    const { dragging, velocity, lastTime } = press;
+    const { dragging } = press;
     press = null;
     canvas.classList.remove("is-dragging");
     if (dragging) {
-      // A flick carries on to the next project; a slow drag settles on the nearest one.
-      const speed = event.timeStamp - lastTime > 80 ? 0 : velocity;
-      target = snap(angle + Math.max(-step, Math.min(step, speed * 0.3)));
-      if (reduceMotion) angle = target;
-      dirty = true;
+      // Keep the flick's speed; the loop eases it back to the usual pace.
+      speed = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, speed));
       return;
     }
     if (event.type !== "pointerup") return;
     const index = pick(event);
     if (index === null) return;
-    const wasFront = index === frontIndex();
-    onGrab();
-    goTo(index);
-    if (wasFront) onSelect(index);
+    placeProxy(index);
+    onSelect(index);
   };
   const handleLost = (event) => {
     event.preventDefault();
@@ -295,11 +304,9 @@ export function createOrbit({ canvas, items, reduceMotion, onActive, onSelect, o
   resize();
 
   return {
-    goTo,
-    stepBy,
-    setPlaying(value) { playing = value; if (!value && !press) target = snap(target); },
-    setHeld(value) { held = value; },
-    setFrozen(value) { frozen = value; dirty = true; },
+    hold,
+    resume,
+    placeProxy,
     destroy() {
       destroyed = true;
       cancelAnimationFrame(frame);
