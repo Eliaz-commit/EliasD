@@ -1,5 +1,5 @@
 import { personalInfo } from "../data/personal";
-import { skills } from "../data/skills";
+import { skillGroups } from "../data/skills";
 
 const facts = [
   { label: "Name", value: personalInfo.name },
@@ -18,7 +18,7 @@ export default function About() {
         <div className="about-layout">
           <p className="about-lede">{personalInfo.bio}</p>
           <p className="about-copy reveal">
-            I’m studying Information Technology at National University - Manila. Most of what I’ve built so far started as school projects, like C-Link and an academic management system.
+            I’m studying Information Technology at National University - Manila. Most of what I’ve built so far started as school projects, like an academic management system.
           </p>
         </div>
 
@@ -34,9 +34,11 @@ export default function About() {
 
           <div className="about-block reveal">
             <h3 className="subsection-title">Skills</h3>
-            <ul className="chip-list">
-              {skills.map(({ name }) => <li key={name} className="chip">{name}</li>)}
-            </ul>
+            <dl className="about-facts">
+              {skillGroups.map(({ name, skills }) => (
+                <div key={name}><dt>{name}</dt><dd>{skills.join(", ")}</dd></div>
+              ))}
+            </dl>
           </div>
 
           <div className="about-block reveal">

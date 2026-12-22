@@ -390,9 +390,9 @@ html.menu-open { overflow: hidden; }
 
 .hero-content {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr);
   align-items: center;
-  gap: 2rem clamp(2rem, 7vw, 6rem);
+  gap: 2rem clamp(2rem, 5vw, 4rem);
   min-height: min(100svh, 920px);
   padding-block: calc(var(--nav-height) + 2.5rem) 3.5rem;
 }
@@ -402,14 +402,14 @@ html.menu-open { overflow: hidden; }
 
 .hero-intro h1 {
   color: var(--color-text);
-  font-size: clamp(3rem, 6.2vw, 5.6rem);
+  font-size: clamp(3.4rem, 8vw, 7.25rem);
   font-weight: 700;
-  letter-spacing: -.06em;
-  line-height: .95;
-  text-wrap: balance;
+  letter-spacing: -.065em;
+  line-height: .9;
 }
 
-.hero-intro h1 span { color: var(--color-text-muted); }
+/* The accent comes from the portrait's backdrop, so the headline and photo read as one. */
+.hero-intro h1 span { color: var(--color-accent); }
 
 .hero-welcome { color: var(--color-text); font-weight: 600; }
 
@@ -517,36 +517,40 @@ html.menu-open { overflow: hidden; }
 
 /* ---------- Projects ---------- */
 
-/* Card grid: picture, title, short text, "View details". Details open in a dialog. */
-.project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+/* 3D orbit, drawn by lib/orbitScene.js. */
+/* Wider than the text column, so cards can swing out; the 8px leaves room for a scrollbar. */
+.orbit-stage { position: relative; height: clamp(340px, 46vw, 560px); margin-inline: calc(8px - (100vw - min(100vw - 3rem, 1120px)) / 2); }
+.orbit-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.orbit-canvas.is-over-card { cursor: pointer; }
+.orbit-canvas.is-dragging { cursor: grabbing; }
+/* Placed exactly over a card, and shows only while it morphs into the dialog (lib/morph.js). */
+.orbit-proxy { position: absolute; visibility: hidden; object-fit: cover; object-position: top; pointer-events: none; }
+.orbit-proxy[style*="view-transition-name"] { visibility: visible; }
 
-.project-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
-  transition: transform .5s var(--ease-out), border-color .3s ease, box-shadow .5s var(--ease-out);
-}
-.project-card:hover, .project-card:focus-within {
-  transform: translateY(-6px);
-  border-color: var(--color-border-strong);
-  box-shadow: 0 26px 50px -30px rgb(0 0 0 / .55);
-}
+.orbit-keys button { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); }
+.orbit-keys button:not(:focus-visible) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Rows, for browsers without WebGL: picture on one side, text on the other, swapping sides each row.
+   Details open in a dialog. */
+.project-grid { display: grid; gap: clamp(3.5rem, 8vw, 7rem); }
+
+.project-card { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: clamp(2rem, 5vw, 4.5rem); }
+.project-card.is-compact { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 
 .project-card-media {
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-bottom: 1px solid var(--color-border);
+  border: 1px solid var(--color-border);
   background: var(--color-surface);
   cursor: pointer;
+  transition: border-color .3s ease;
 }
+.project-card:hover .project-card-media { border-color: var(--color-border-strong); }
+.project-card-zoom { position: absolute; inset: 0; }
 .project-card-media img, .project-dialog-media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-/* Screenshots rest in grayscale and come to life on hover. */
-.project-card-media img { filter: grayscale(1); transition: filter .6s ease, transform .9s var(--ease-out); }
-.project-card:hover .project-card-media img, .project-card:focus-within .project-card-media img { filter: none; transform: scale(1.05); }
-@media (hover: none) { .project-card-media img { filter: none; } }
+.project-card-media img { transition: transform .9s var(--ease-out); }
+.project-card:hover .project-card-media img, .project-card:focus-within .project-card-media img { transform: scale(1.04); }
 
 /* Stand-in for projects without a screenshot yet: dot grid and a monogram. */
 .project-card-placeholder {
@@ -566,20 +570,11 @@ html.menu-open { overflow: hidden; }
 }
 .project-card:hover .project-card-monogram { color: var(--color-text); transform: scale(1.1); }
 
-.project-card-body { display: flex; flex: 1; flex-direction: column; gap: .55rem; padding: 1.35rem 1.35rem 1.5rem; }
-.project-card-body h3 { font-size: 1.35rem; font-weight: 600; letter-spacing: -.035em; line-height: 1.15; }
-.project-card-text {
-  display: -webkit-box;
-  margin-bottom: .75rem;
-  overflow: hidden;
-  color: var(--color-text-muted);
-  font-size: .95rem;
-  line-height: 1.6;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-}
-.project-card-btn { display: flex; width: 100%; margin-top: auto; gap: .5rem; }
+.project-card-body { display: grid; justify-items: start; gap: 1rem; }
+.project-card-body h3 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 600; letter-spacing: -.05em; line-height: 1.05; }
+.project-card-text { max-width: 34rem; color: var(--color-text-muted); line-height: 1.7; }
+.project-card-action { margin-top: .75rem; }
+.project-card-btn { gap: .5rem; }
 .project-card-btn svg { width: 1rem; height: 1rem; transition: transform .3s var(--ease-out); }
 .project-card:hover .project-card-btn { border-color: var(--color-text); }
 .project-card-btn:hover svg, .project-card:hover .project-card-btn svg { transform: translateX(4px); }
@@ -597,7 +592,6 @@ html.menu-open { overflow: hidden; }
   background: var(--color-bg);
   color: var(--color-text);
 }
-.project-dialog[open] { animation: dialog-in .45s var(--ease-out); }
 .project-dialog::backdrop { background: rgb(0 0 0 / .72); backdrop-filter: blur(4px); }
 .project-dialog-media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
 .project-dialog-body { display: flex; flex-direction: column; gap: 1.25rem; padding: clamp(1.25rem, 4vw, 2rem); }
@@ -622,11 +616,24 @@ html.menu-open { overflow: hidden; }
 .project-dialog-close:hover { transform: rotate(90deg); border-color: var(--color-text); }
 .project-dialog-close svg { width: 1.1rem; height: 1.1rem; }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+@keyframes dialog-out { to { opacity: 0; transform: translateY(16px) scale(.98); } }
+
+/* The card's picture grows into the dialog's (lib/morph.js). The panel and close button are
+   separate layers so the picture can travel above the panel and below the button. */
+.project-dialog { view-transition-name: project-dialog; }
+.project-dialog-close { view-transition-name: project-dialog-close; }
+::view-transition-group(project-media) { z-index: 1; animation-duration: .45s; animation-timing-function: var(--ease-out); }
+::view-transition-group(project-dialog-close) { z-index: 2; }
+::view-transition-new(project-dialog):only-child { animation: dialog-in .45s var(--ease-out) both; }
+::view-transition-old(project-dialog):only-child { animation: dialog-out .25s ease both; }
+/* Browsers without view transitions keep the plain entrance. */
+@supports not (view-transition-name: none) {
+  .project-dialog[open] { animation: dialog-in .45s var(--ease-out); }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .project-card, .project-card-media img, .project-card-monogram, .project-card-btn svg, .project-dialog-close { transition: none; }
-  .project-card:hover, .project-card:focus-within { transform: none; }
-  .project-card:hover .project-card-media img { transform: none; }
+  .project-card-media, .project-card-media img, .project-card-monogram, .project-card-btn svg, .project-dialog-close { transition: none; }
+  .project-card:hover .project-card-media img, .project-card:focus-within .project-card-media img { transform: none; }
   .project-dialog[open] { animation: none; }
 }
 
@@ -713,11 +720,11 @@ html.menu-open { overflow: hidden; }
 .timeline-body p { color: var(--color-text-muted); line-height: 1.7; }
 .timeline-now { color: var(--color-accent); font-size: .78rem; font-weight: 600; letter-spacing: .02em; }
 
-.cert-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--color-border); border-left: 1px solid var(--color-border); }
-.cert-item { display: flex; min-height: 170px; flex-direction: column; gap: .5rem; padding: 1.5rem; border-right: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
-.cert-item h4 { margin-top: auto; font-size: 1.1rem; font-weight: 600; letter-spacing: -.025em; line-height: 1.25; }
+.cert-item { display: grid; grid-template-columns: 4.5rem minmax(0, 1.4fr) minmax(0, 1fr) auto; align-items: baseline; gap: .25rem 1.5rem; padding-block: 1.1rem; border-top: 1px solid var(--color-border); }
+.cert-item:first-child { border-top: 0; padding-top: 0; }
+.cert-item h4 { font-size: 1.1rem; font-weight: 600; letter-spacing: -.025em; line-height: 1.25; }
 .cert-org { color: var(--color-text-muted); font-size: .9rem; }
-.cert-item .text-link { margin-top: .5rem; font-size: .875rem; }
+.cert-item .text-link { font-size: .875rem; }
 
 /* ---------- Contact ---------- */
 
@@ -872,11 +879,16 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1023px) {
-  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-content { min-height: 0; }
   .background-grid { grid-template-columns: 1fr; }
-  .cert-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .project-row { grid-template-columns: 4rem minmax(0, 1fr) 5rem; }
   .project-row .project-row-stack { grid-column: 2; grid-row: 2; }
+}
+
+@media (min-width: 768px) {
+  .project-card:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .project-card:nth-child(even).is-compact { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .project-card:nth-child(even) .project-card-media { order: 1; }
 }
 
 @media (max-width: 767px) {
@@ -890,11 +902,12 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
   .menu-toggle { display: grid; }
 
   .hero-content { grid-template-columns: 1fr; min-height: 0; gap: 2.5rem; padding-block: calc(var(--nav-height) + 2.5rem) 3rem; }
-  .hero-intro h1 { font-size: clamp(2.8rem, 12vw, 4rem); }
+  .hero-intro h1 { font-size: clamp(3.2rem, 17vw, 5.5rem); }
   .hero-summary { margin: 1.25rem 0 1.5rem; }
   .hero-portrait-wrap { justify-self: start; width: min(72vw, 300px); }
 
-  .project-grid { grid-template-columns: 1fr; }
+  .project-card, .project-card.is-compact { grid-template-columns: 1fr; gap: 1.5rem; }
+  .orbit-stage { margin-inline: -1rem; height: min(92vw, 420px); }
   .project-row { grid-template-columns: 1fr auto; gap: .5rem 1rem; }
   .project-row .project-row-year { grid-column: 1; grid-row: 1; }
   .project-row > div { grid-column: 1 / -1; grid-row: 2; }
@@ -903,12 +916,12 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
 
   .about-layout, .about-details, .contact-layout { grid-template-columns: 1fr; }
   .contact-card { padding: 1.4rem 1.25rem; }
+  .cert-item { grid-template-columns: 3.5rem minmax(0, 1fr); gap: .25rem 1rem; }
+  .cert-org, .cert-item .text-link { grid-column: 2; }
   .message-window { right: .75rem; bottom: .75rem; left: .75rem; width: auto; max-height: calc(100dvh - 1.5rem); transform-origin: bottom center; }
 }
 
 @media (max-width: 479px) {
-  .cert-grid { grid-template-columns: 1fr; }
-  .cert-item { min-height: 0; }
   .hero-actions .btn { flex: 1 1 auto; }
   .tech-row { --chip-gap: .6rem; }
   .tech-chip { min-width: 0; height: 3rem; padding: 0 1.3rem; font-size: .8rem; }

@@ -79,7 +79,7 @@ export default function Background() {
 
         <div className="background-block background-certificates">
           <h3 className="subsection-title">Certificates</h3>
-          <ul className="cert-grid" data-stagger>
+          <ul className="cert-list" data-stagger>
             {certificates.map((cert) => (
               <li key={cert.id} className="cert-item">
                 <p className="meta">{cert.date}</p>

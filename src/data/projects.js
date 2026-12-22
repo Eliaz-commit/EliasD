@@ -1,6 +1,27 @@
-import { FeaturedProject, Project } from "../lib/Project";
+import { FeaturedProject } from "../lib/Project";
 
 export const featuredProjects = [
+  new FeaturedProject({
+    id: "akyat-ph",
+    name: "AKYAT PH",
+    category: "Outdoors / Mobile and Web App",
+    description: "A hiking platform for the Philippines: hikers find and book guided climbs, while tour operators run their trips, permits, and hiker lists from one dashboard.",
+    // What the app lets people do.
+    features: [
+      "Find trails and book guided climbs from a phone or the web",
+      "Run trips, permits, medical checks, and check-ins from an operator dashboard",
+      "Identify plants on the trail from a photo",
+      "Save trails for offline use, and share hikes with a community",
+    ],
+    // Fill these in to finish the case study; each one stays hidden while it's null.
+    role: null,
+    outcome: null,
+    technologies: ["React Native", "Expo", "Next.js", "TypeScript", "Supabase", "PostgreSQL"],
+    image: "/akyat-ph.jpg",
+    githubUrl: "https://github.com/Eliaz-commit/AKYAT-PH",
+    liveUrl: null,
+    year: 2026,
+  }),
   new FeaturedProject({
     id: "aconite-restaurant",
     name: "Aconite Restaurant",
@@ -47,26 +68,9 @@ export const featuredProjects = [
   }),
 ];
 
-export const otherProjects = [
-  new Project({
-    id: "c-link",
-    name: "C-Link",
-    category: "Transportation / Web System",
-    description: "A transportation-focused web system designed to help commuters view transportation information and monitor their booked vehicle.",
-    longDescription: "C-Link is a comprehensive transportation web system built to streamline the commuting experience. The platform allows users to view real-time transportation information, book vehicles, and track their booked rides. Built with a modern tech stack featuring React for the frontend and PHP/Laravel for the backend, with MySQL as the database.",
-    features: [
-      "See real-time transportation information",
-      "Book a vehicle",
-      "Track a booked ride",
-    ],
-    technologies: ["React", "PHP", "Laravel", "MySQL", "Tailwind CSS"],
-    image: null,
-    githubUrl: "YOUR_GITHUB_URL",
-    liveUrl: "YOUR_LIVE_URL",
-    year: 2026,
-  }),
-];
+// Projects without case-study notes: `new Project({ ... })` with the same fields.
+export const otherProjects = [];
 
-export const projectArchive = [
-  { name: "C-Link", year: 2026, category: "Transportation", technologies: ["React", "PHP", "MySQL"], url: "YOUR_GITHUB_URL" },
-];
+// Smaller past work, listed under a "Show more" button:
+// { name, year, technologies: [...], url }
+export const projectArchive = [];

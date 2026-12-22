@@ -35,7 +35,6 @@ export const education = [
       "Object-Oriented Programming",
     ],
     projects: [
-      "C-Link Transportation System",
       "Academic Management System",
       "Network Simulation Projects",
     ],
