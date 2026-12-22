@@ -82,6 +82,23 @@ function animateText() {
   });
 }
 
+function animateProjects() {
+  // Each project picture wipes upward while it settles from a slight zoom and from gray to color.
+  gsap.utils.toArray(".project-card-media").forEach((media) => {
+    const image = media.querySelector("img");
+
+    // Browsers don't lazy-load an image that is fully clipped, so fetch it shortly before the reveal.
+    if (image) {
+      ScrollTrigger.create({ trigger: media, start: "top bottom+=800", ...ONCE, onEnter: () => { image.loading = "eager"; } });
+    }
+
+    gsap.timeline({ scrollTrigger: { trigger: media, start: "top 80%", ...ONCE } })
+      .fromTo(media, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3, ease: WIPE, clearProps: "clipPath" }, 0)
+      .from(media.firstElementChild, { scale: 1.25, duration: 1.7, ease: EASE, clearProps: "transform" }, 0)
+      .fromTo(media.firstElementChild, { filter: "grayscale(1)" }, { filter: "grayscale(0)", duration: 1, ease: "power1.inOut", clearProps: "filter" }, 0.7);
+  });
+}
+
 function animateLayout() {
   // Divider lines between sections draw in from the left.
   gsap.utils.toArray(".page-section + .page-section").forEach((section) => {
@@ -157,6 +174,7 @@ export function useScrollAnimations() {
       animateBackground();
       animateHero();
       animateText();
+      animateProjects();
       animateLayout();
 
       // Web fonts change line lengths and page height, so re-measure once they're in.

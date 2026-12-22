@@ -517,36 +517,27 @@ html.menu-open { overflow: hidden; }
 
 /* ---------- Projects ---------- */
 
-/* Card grid: picture, title, short text, "View details". Details open in a dialog. */
-.project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+/* Large rows: picture on one side, text on the other, swapping sides each row.
+   Details open in a dialog. */
+.project-grid { display: grid; gap: clamp(3.5rem, 8vw, 7rem); }
 
-.project-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
-  transition: transform .5s var(--ease-out), border-color .3s ease, box-shadow .5s var(--ease-out);
-}
-.project-card:hover, .project-card:focus-within {
-  transform: translateY(-6px);
-  border-color: var(--color-border-strong);
-  box-shadow: 0 26px 50px -30px rgb(0 0 0 / .55);
-}
+.project-card { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: clamp(2rem, 5vw, 4.5rem); }
+.project-card.is-compact { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 
 .project-card-media {
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-bottom: 1px solid var(--color-border);
+  border: 1px solid var(--color-border);
   background: var(--color-surface);
   cursor: pointer;
+  transition: border-color .3s ease;
 }
+.project-card:hover .project-card-media { border-color: var(--color-border-strong); }
+.project-card-zoom { position: absolute; inset: 0; }
 .project-card-media img, .project-dialog-media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-/* Screenshots rest in grayscale and come to life on hover. */
-.project-card-media img { filter: grayscale(1); transition: filter .6s ease, transform .9s var(--ease-out); }
-.project-card:hover .project-card-media img, .project-card:focus-within .project-card-media img { filter: none; transform: scale(1.05); }
-@media (hover: none) { .project-card-media img { filter: none; } }
+.project-card-media img { transition: transform .9s var(--ease-out); }
+.project-card:hover .project-card-media img, .project-card:focus-within .project-card-media img { transform: scale(1.04); }
 
 /* Stand-in for projects without a screenshot yet: dot grid and a monogram. */
 .project-card-placeholder {
@@ -566,20 +557,11 @@ html.menu-open { overflow: hidden; }
 }
 .project-card:hover .project-card-monogram { color: var(--color-text); transform: scale(1.1); }
 
-.project-card-body { display: flex; flex: 1; flex-direction: column; gap: .55rem; padding: 1.35rem 1.35rem 1.5rem; }
-.project-card-body h3 { font-size: 1.35rem; font-weight: 600; letter-spacing: -.035em; line-height: 1.15; }
-.project-card-text {
-  display: -webkit-box;
-  margin-bottom: .75rem;
-  overflow: hidden;
-  color: var(--color-text-muted);
-  font-size: .95rem;
-  line-height: 1.6;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-}
-.project-card-btn { display: flex; width: 100%; margin-top: auto; gap: .5rem; }
+.project-card-body { display: grid; justify-items: start; gap: 1rem; }
+.project-card-body h3 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 600; letter-spacing: -.05em; line-height: 1.05; }
+.project-card-text { max-width: 34rem; color: var(--color-text-muted); line-height: 1.7; }
+.project-card-action { margin-top: .75rem; }
+.project-card-btn { gap: .5rem; }
 .project-card-btn svg { width: 1rem; height: 1rem; transition: transform .3s var(--ease-out); }
 .project-card:hover .project-card-btn { border-color: var(--color-text); }
 .project-card-btn:hover svg, .project-card:hover .project-card-btn svg { transform: translateX(4px); }
@@ -597,7 +579,6 @@ html.menu-open { overflow: hidden; }
   background: var(--color-bg);
   color: var(--color-text);
 }
-.project-dialog[open] { animation: dialog-in .45s var(--ease-out); }
 .project-dialog::backdrop { background: rgb(0 0 0 / .72); backdrop-filter: blur(4px); }
 .project-dialog-media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
 .project-dialog-body { display: flex; flex-direction: column; gap: 1.25rem; padding: clamp(1.25rem, 4vw, 2rem); }
@@ -622,11 +603,24 @@ html.menu-open { overflow: hidden; }
 .project-dialog-close:hover { transform: rotate(90deg); border-color: var(--color-text); }
 .project-dialog-close svg { width: 1.1rem; height: 1.1rem; }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+@keyframes dialog-out { to { opacity: 0; transform: translateY(16px) scale(.98); } }
+
+/* The card's picture grows into the dialog's (lib/morph.js). The panel and close button are
+   separate layers so the picture can travel above the panel and below the button. */
+.project-dialog { view-transition-name: project-dialog; }
+.project-dialog-close { view-transition-name: project-dialog-close; }
+::view-transition-group(project-media) { z-index: 1; animation-duration: .45s; animation-timing-function: var(--ease-out); }
+::view-transition-group(project-dialog-close) { z-index: 2; }
+::view-transition-new(project-dialog):only-child { animation: dialog-in .45s var(--ease-out) both; }
+::view-transition-old(project-dialog):only-child { animation: dialog-out .25s ease both; }
+/* Browsers without view transitions keep the plain entrance. */
+@supports not (view-transition-name: none) {
+  .project-dialog[open] { animation: dialog-in .45s var(--ease-out); }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .project-card, .project-card-media img, .project-card-monogram, .project-card-btn svg, .project-dialog-close { transition: none; }
-  .project-card:hover, .project-card:focus-within { transform: none; }
-  .project-card:hover .project-card-media img { transform: none; }
+  .project-card-media, .project-card-media img, .project-card-monogram, .project-card-btn svg, .project-dialog-close { transition: none; }
+  .project-card:hover .project-card-media img, .project-card:focus-within .project-card-media img { transform: none; }
   .project-dialog[open] { animation: none; }
 }
 
@@ -872,11 +866,16 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1023px) {
-  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .background-grid { grid-template-columns: 1fr; }
   .cert-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .project-row { grid-template-columns: 4rem minmax(0, 1fr) 5rem; }
   .project-row .project-row-stack { grid-column: 2; grid-row: 2; }
+}
+
+@media (min-width: 768px) {
+  .project-card:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .project-card:nth-child(even).is-compact { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .project-card:nth-child(even) .project-card-media { order: 1; }
 }
 
 @media (max-width: 767px) {
@@ -894,7 +893,7 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
   .hero-summary { margin: 1.25rem 0 1.5rem; }
   .hero-portrait-wrap { justify-self: start; width: min(72vw, 300px); }
 
-  .project-grid { grid-template-columns: 1fr; }
+  .project-card, .project-card.is-compact { grid-template-columns: 1fr; gap: 1.5rem; }
   .project-row { grid-template-columns: 1fr auto; gap: .5rem 1rem; }
   .project-row .project-row-year { grid-column: 1; grid-row: 1; }
   .project-row > div { grid-column: 1 / -1; grid-row: 2; }

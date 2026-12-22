@@ -1,8 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TbArrowRight, TbX } from "react-icons/tb";
 import { featuredProjects, otherProjects, projectArchive } from "../data/projects";
+import { morph } from "../lib/morph";
 import { getLenis } from "../lib/smoothScroll";
 
 const isRealUrl = (url) => Boolean(url) && !url.startsWith("YOUR_");
@@ -38,21 +40,34 @@ function ProjectImage({ project }) {
   );
 }
 
+// One large row per project; rows alternate sides (see .project-card in index.css).
+// A project without a screenshot gets a smaller picture column until it has one.
 function ProjectCard({ project, onOpen }) {
+  const mediaRef = useRef(null);
+  const open = () => onOpen(project, mediaRef.current);
+
   return (
-    <article className="project-card">
+    <article className={`project-card${project.image ? "" : " is-compact"}`}>
       {/* The picture opens the same details as the button; the button is the one screen readers hear. */}
-      <div className="project-card-media" onClick={() => onOpen(project)} aria-hidden="true">
-        <ProjectImage project={project} />
+      <div ref={mediaRef} className="project-card-media" data-cursor="frame" onClick={open} aria-hidden="true">
+        {/* The scroll reveal animates this layer, so it never fights the hover zoom on the image. */}
+        <div className="project-card-zoom">
+          <ProjectImage project={project} />
+        </div>
       </div>
-      <div className="project-card-body">
+      <div className="project-card-body" data-stagger>
         <p className="meta">{project.year} / {project.primaryCategory}</p>
         <h3>{project.name}</h3>
         <p className="project-card-text">{project.description}</p>
-        <button type="button" className="btn project-card-btn" onClick={() => onOpen(project)}>
-          View details <TbArrowRight aria-hidden="true" />
-          <span className="sr-only"> about {project.name}</span>
-        </button>
+        <ul className="chip-list" aria-label="Technologies">
+          {project.technologies.map((tech) => <li key={tech} className="chip">{tech}</li>)}
+        </ul>
+        <div className="project-card-action">
+          <button type="button" className="btn project-card-btn" onClick={open}>
+            View details <TbArrowRight aria-hidden="true" />
+            <span className="sr-only"> about {project.name}</span>
+          </button>
+        </div>
       </div>
     </article>
   );
@@ -118,15 +133,41 @@ export default function Projects() {
   const hasToggled = useRef(false);
   const [selected, setSelected] = useState(null);
   const dialogRef = useRef(null);
+  const sourceRef = useRef(null); // the card picture the open dialog grew out of
 
   // Open the details as a modal and pause smooth scrolling behind it.
-  useEffect(() => {
+  // A layout effect, so the dialog is already open when flushSync returns below.
+  useLayoutEffect(() => {
     if (!selected) return;
     dialogRef.current.showModal();
     dialogRef.current.scrollTop = 0;
     getLenis()?.stop();
     return () => getLenis()?.start();
   }, [selected]);
+
+  const dialogMedia = () => dialogRef.current.querySelector(".project-dialog-media");
+
+  // The card's picture grows into the dialog's picture, and shrinks back on close.
+  const openDetails = (project, media) => {
+    sourceRef.current = media;
+    morph(media, () => {
+      flushSync(() => setSelected(project));
+      return dialogMedia();
+    });
+  };
+
+  const closeDetails = () => {
+    const dialog = dialogRef.current;
+    if (!dialog.open) return;
+    // If the picture has been scrolled out of the dialog, there's nothing to shrink: just fade.
+    const media = dialogMedia();
+    const visible = media.getBoundingClientRect().bottom > dialog.getBoundingClientRect().top;
+    morph(visible ? media : null, () => {
+      dialog.close();
+      flushSync(() => setSelected(null));
+      return visible ? sourceRef.current : null;
+    });
+  };
 
   // The list changes height when expanded, so scroll positions below it need re-measuring.
   useLayoutEffect(() => {
@@ -148,9 +189,9 @@ export default function Projects() {
           <p className="section-lede">Things I’ve built while studying, from school systems to personal tools.</p>
         </header>
 
-        <div className="project-grid" data-stagger>
+        <div className="project-grid">
           {cardProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} onOpen={setSelected} />
+            <ProjectCard key={project.id} project={project} onOpen={openDetails} />
           ))}
         </div>
 
@@ -180,10 +221,12 @@ export default function Projects() {
           className="project-dialog"
           aria-label={selected ? `${selected.name} details` : undefined}
           data-lenis-prevent
-          onClose={() => setSelected(null)}
-          onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}
+          onCancel={(event) => { event.preventDefault(); closeDetails(); }}
+          // Covers a close the browser forces itself, e.g. pressing Esc twice quickly.
+          onClose={() => { if (!dialogRef.current.open) setSelected(null); }}
+          onClick={(event) => { if (event.target === event.currentTarget) closeDetails(); }}
         >
-          {selected && <ProjectDetails project={selected} onClose={() => dialogRef.current.close()} />}
+          {selected && <ProjectDetails project={selected} onClose={closeDetails} />}
         </dialog>
       </div>
     </section>
