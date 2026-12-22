@@ -6,7 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Elijah Ashby Dacanay | Web Developer</title>
     <meta name="description" content="Elijah Ashby Dacanay is an IT student in Manila who builds full-stack web apps with React, Laravel, and MySQL." />
-    <meta name="theme-color" content="#f5f5f2" />
+    <meta name="theme-color" content="#111110" />
+    <!-- Apply a saved light choice before the first paint, so the page doesn't flash dark. -->
+    <script>
+      try { if (localStorage.getItem("theme") === "light") document.documentElement.classList.add("light"); } catch { /* storage blocked: stay dark */ }
+    </script>
 
     <!-- Link previews. vite.config.js turns /og-image.png into a full URL at build time. -->
     <meta property="og:type" content="website" />

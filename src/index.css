@@ -11,39 +11,6 @@
 */
 
 :root {
-  --color-bg: #f5f5f2;
-  --color-surface: #ecece8;
-  --color-border: #d3d3ce;
-  --color-border-strong: #8c8c87;
-  --color-text: #121211;
-  --color-text-muted: #4e4e4a;
-  --color-text-dim: #6b6b67;
-  --color-accent: #2448c9;
-  --color-glow: rgb(36 72 201 / 19%);
-  --font-sans: "Space Grotesk Variable", "Space Grotesk", "Arial", sans-serif;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --nav-height: 72px;
-  color-scheme: light;
-  scroll-padding-top: calc(var(--nav-height) + 1rem);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    color-scheme: dark;
-    --color-bg: #111110;
-    --color-surface: #1b1b1a;
-    --color-border: #31312f;
-    --color-border-strong: #66665f;
-    --color-text: #f2f2ee;
-    --color-text-muted: #b2b2ac;
-    --color-text-dim: #8e8e88;
-    --color-accent: #8aa4ff;
-    --color-glow: rgb(118 146 255 / 17%);
-  }
-}
-
-:root.dark {
-  color-scheme: dark;
   --color-bg: #111110;
   --color-surface: #1b1b1a;
   --color-border: #31312f;
@@ -53,6 +20,25 @@
   --color-text-dim: #8e8e88;
   --color-accent: #8aa4ff;
   --color-glow: rgb(118 146 255 / 17%);
+  --font-sans: "Space Grotesk Variable", "Space Grotesk", "Arial", sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --nav-height: 72px;
+  color-scheme: dark;
+  scroll-padding-top: calc(var(--nav-height) + 1rem);
+}
+
+/* Dark is the default; the nav switch adds .light (see ThemeContext.jsx). */
+:root.light {
+  color-scheme: light;
+  --color-bg: #f5f5f2;
+  --color-surface: #ecece8;
+  --color-border: #d3d3ce;
+  --color-border-strong: #8c8c87;
+  --color-text: #121211;
+  --color-text-muted: #4e4e4a;
+  --color-text-dim: #6b6b67;
+  --color-accent: #2448c9;
+  --color-glow: rgb(36 72 201 / 19%);
 }
 
 /* ---------- Base ---------- */

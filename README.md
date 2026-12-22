@@ -1,6 +1,6 @@
 # Elijah Ashby Dacanay — Portfolio
 
-Personal portfolio built with React and Vite, animated with GSAP and Lenis. The site uses a monochrome palette with one cobalt accent, light and dark themes, responsive layouts, and reduced-motion support.
+Personal portfolio built with React and Vite, animated with GSAP and Lenis. The site uses a monochrome palette with one cobalt accent, a dark theme by default with a light mode switch, responsive layouts, and reduced-motion support.
 
 ## Requirements
 

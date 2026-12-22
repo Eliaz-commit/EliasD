@@ -2,6 +2,9 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 const ThemeContext = createContext(null);
 
+// Everyone starts in dark; a visitor's own choice from the nav switch is remembered.
+const DEFAULT_THEME = "dark";
+
 function readSavedTheme() {
   try {
     const theme = window.localStorage.getItem("theme");
@@ -11,26 +14,13 @@ function readSavedTheme() {
   }
 }
 
-function readSystemTheme() {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
 export function ThemeProvider({ children }) {
   const [savedTheme, setSavedTheme] = useState(readSavedTheme);
-  const [systemTheme, setSystemTheme] = useState(readSystemTheme);
-  const theme = savedTheme ?? systemTheme;
-
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-color-scheme: dark)");
-    const updateSystemTheme = (event) => setSystemTheme(event.matches ? "dark" : "light");
-    preference.addEventListener("change", updateSystemTheme);
-    return () => preference.removeEventListener("change", updateSystemTheme);
-  }, []);
+  const theme = savedTheme ?? DEFAULT_THEME;
 
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle("light", theme === "light");
-    root.classList.toggle("dark", theme === "dark");
     root.style.colorScheme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute(
       "content",
