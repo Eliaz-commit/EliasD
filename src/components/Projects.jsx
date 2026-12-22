@@ -49,6 +49,7 @@ function ProjectCard({ project, onOpen }) {
         <p className="meta">{project.year} / {project.primaryCategory}</p>
         <h3>{project.name}</h3>
         <p className="project-card-text">{project.description}</p>
+        <p className="project-card-tech">{project.technologies.join(", ")}</p>
         <button type="button" className="btn project-card-btn" onClick={() => onOpen(project)}>
           View details <TbArrowRight aria-hidden="true" />
           <span className="sr-only"> about {project.name}</span>
@@ -148,9 +149,11 @@ export default function Projects() {
           <p className="section-lede">Things I’ve built while studying, from school systems to personal tools.</p>
         </header>
 
-        <div className="project-grid" data-stagger>
-          {cardProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} onOpen={setSelected} />
+        <div className="project-stack">
+          {cardProjects.map((project, index) => (
+            <div key={project.id} className="project-slot" style={{ "--i": index }}>
+              <ProjectCard project={project} onOpen={setSelected} />
+            </div>
           ))}
         </div>
 

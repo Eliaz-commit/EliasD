@@ -16,10 +16,15 @@ export default function About() {
           <h2 id="about-title" className="section-title">A little about me</h2>
         </header>
         <div className="about-layout">
-          <p className="about-lede">{personalInfo.bio}</p>
-          <p className="about-copy reveal">
-            I’m studying Information Technology at National University - Manila. Most of what I’ve built so far started as school projects, like C-Link and an academic management system.
-          </p>
+          <figure className="about-portrait">
+            <img src="/elijah-dacanay.jpg" alt={`Portrait of ${personalInfo.name}`} width="1212" height="1500" loading="lazy" />
+          </figure>
+          <div className="about-words">
+            <p className="about-lede">{personalInfo.bio}</p>
+            <p className="about-copy reveal">
+              I’m studying Information Technology at National University - Manila. Most of what I’ve built so far started as school projects, like C-Link and an academic management system.
+            </p>
+          </div>
         </div>
 
         <div className="about-details">

@@ -48,14 +48,45 @@ function animateHero() {
   gsap.from([".hero-eyebrow", ".hero-summary", ".hero-actions"], {
     opacity: 0, y: 18, duration: 1, stagger: 0.12, delay: 0.35, ease: EASE,
   });
-  gsap.fromTo(".hero-portrait", { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, delay: 0.1, ease: WIPE });
-  gsap.from(".hero-portrait img", { scale: 1.3, duration: 1.8, delay: 0.1, ease: EASE });
+  gsap.from(".stack-view", { opacity: 0, y: 60, duration: 1.4, delay: 0.2, ease: EASE });
 
-  // While scrolling out: layers move at different speeds for depth.
-  const out = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
-  gsap.to(".hero-intro", { yPercent: -22, opacity: 0.15, ease: "none", scrollTrigger: out });
-  gsap.to(".hero-portrait-wrap", { yPercent: 16, ease: "none", scrollTrigger: out });
-  gsap.to(".hero-grid", { yPercent: 30, ease: "none", scrollTrigger: out });
+  // Scroll scene: the app starts closed and facing you, tips back, then opens into three sheets.
+  // Each sheet in turn is lit while its caption is up.
+  const stack = document.querySelector(".stack");
+  const sheets = [".sheet-interface", ".sheet-logic", ".sheet-data"];
+  const captions = gsap.utils.toArray(".layer-caption");
+  const gap = (amount) => () => stack.offsetWidth * amount;
+
+  const scene = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true },
+  });
+
+  scene
+    .fromTo(stack, { rotationX: 14, rotationY: -20, rotationZ: 3 }, { rotationX: 56, rotationY: 0, rotationZ: -34, duration: 1.4, ease: "power1.inOut" }, 0)
+    .fromTo(sheets[0], { z: gap(0.04) }, { z: gap(0.38), duration: 1.4, ease: "power1.inOut" }, 0)
+    .fromTo(sheets[2], { z: gap(-0.04) }, { z: gap(-0.38), duration: 1.4, ease: "power1.inOut" }, 0)
+    .to(".hero-intro", { autoAlpha: 0, y: -50, duration: 0.6 }, 0.15);
+
+  captions.forEach((caption, i) => {
+    const at = 0.9 + i * 1.2;
+    scene.fromTo(caption, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.35 }, at);
+    sheets.forEach((sheet, k) => scene.to(sheet, { opacity: k === i ? 1 : 0.22, duration: 0.35 }, at));
+    // The last caption stays up while the hero scrolls away.
+    if (i < captions.length - 1) scene.to(caption, { opacity: 0, y: -50, duration: 0.3 }, at + 0.9);
+  });
+  scene.to({}, { duration: 0.4 });
+}
+
+function animateProjects() {
+  // A panel settles back a little as the next one slides over it.
+  const slots = gsap.utils.toArray(".project-slot");
+  slots.slice(0, -1).forEach((slot, i) => {
+    gsap.to(slot.firstElementChild, {
+      scale: 0.94, ease: "none",
+      scrollTrigger: { trigger: slots[i + 1], start: "top bottom", end: "top 15%", scrub: true },
+    });
+  });
 }
 
 function animateText() {
@@ -65,6 +96,11 @@ function animateText() {
 
   gsap.utils.toArray(".section-lede").forEach((lede) => {
     splitWords(lede, { delay: 0.15, scrollTrigger: { trigger: lede, start: "top 90%", ...ONCE } });
+  });
+
+  gsap.fromTo(".about-portrait", { clipPath: "inset(100% 0% 0% 0%)" }, {
+    clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: WIPE,
+    scrollTrigger: { trigger: ".about-layout", start: "top 80%", ...ONCE },
   });
 
   // About statement: words brighten as you scroll through it, and stay bright afterwards.
@@ -150,6 +186,9 @@ export function useScrollAnimations() {
   // Layout effect so starting states are applied before the first paint (no flash of visible content).
   useLayoutEffect(() => {
     const mm = gsap.matchMedia();
+
+    // Same condition as the sticky .project-slot rule in index.css.
+    mm.add("(min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)", animateProjects);
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const stopSmoothScroll = startSmoothScroll();

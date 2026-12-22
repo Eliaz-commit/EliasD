@@ -33,7 +33,8 @@ Link previews use `public/og-image.png`. On Vercel its full URL is filled in aut
 - Project records (including the featured project's case-study notes): `src/data/projects.js`
 - Education, timeline, and certificate records: `src/data/journey.js`
 - Tech stack shown in the scrolling band: `src/data/skills.js`
-- Portrait: `public/elijah-dacanay.jpg`
+- Hero scroll scene (TALA taken apart into interface, logic, and data): `src/data/layers.js`
+- Portrait (About section): `public/elijah-dacanay.jpg`
 - Link-preview image: `public/og-image.png`
 
 Still to fill in:
