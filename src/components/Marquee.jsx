@@ -1,5 +1,5 @@
 import {
-  SiCss, SiFigma, SiGithub, SiHtml5, SiJavascript, SiLaravel, SiMysql, SiNextdotjs,
+  SiBootstrap, SiCss, SiExpress, SiFigma, SiGithub, SiHtml5, SiJavascript, SiLaravel, SiMongodb, SiMysql, SiNextdotjs,
   SiNodedotjs, SiNpm, SiPhp, SiReact, SiTailwindcss, SiVercel,
 } from "react-icons/si";
 import { TbApi, TbBrandVscode } from "react-icons/tb";
@@ -12,11 +12,14 @@ const icons = {
   react: SiReact,
   nextjs: SiNextdotjs,
   tailwind: SiTailwindcss,
+  bootstrap: SiBootstrap,
   php: SiPhp,
   laravel: SiLaravel,
   nodejs: SiNodedotjs,
+  express: SiExpress,
   api: TbApi,
   mysql: SiMysql,
+  mongodb: SiMongodb,
   npm: SiNpm,
   git: SiGithub,
   vercel: SiVercel,

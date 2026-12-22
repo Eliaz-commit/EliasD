@@ -1,5 +1,5 @@
 import { personalInfo } from "../data/personal";
-import { skills } from "../data/skills";
+import { skillGroups } from "../data/skills";
 
 const facts = [
   { label: "Name", value: personalInfo.name },
@@ -34,9 +34,11 @@ export default function About() {
 
           <div className="about-block reveal">
             <h3 className="subsection-title">Skills</h3>
-            <ul className="chip-list">
-              {skills.map(({ name }) => <li key={name} className="chip">{name}</li>)}
-            </ul>
+            <dl className="about-facts">
+              {skillGroups.map(({ name, skills }) => (
+                <div key={name}><dt>{name}</dt><dd>{skills.join(", ")}</dd></div>
+              ))}
+            </dl>
           </div>
 
           <div className="about-block reveal">
