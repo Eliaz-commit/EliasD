@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
 // Things the brackets wrap around when pointed at.
-const TARGETS = 'a[href], button:not(:disabled), [role="button"], summary, .ring-card, .project-media';
+const TARGETS = 'a[href], button:not(:disabled), [role="button"], summary, .wheel-card, .project-picture';
 // Over these the native text cursor shows instead, so typing feels normal.
 const TEXT_FIELDS = 'input, textarea, [contenteditable="true"]';
 
@@ -16,16 +16,13 @@ const canUseCustomCursor = () => window.matchMedia("(hover: hover) and (pointer:
 export default function CustomCursor() {
   const [enabled] = useState(canUseCustomCursor);
   const rootRef = useRef(null);
-  const accentRef = useRef(null);
 
   useEffect(() => {
     if (!enabled) return undefined;
 
     const root = rootRef.current;
-    const accent = accentRef.current;
-    const layers = [root, accent];
-    const setState = (name, on) => layers.forEach((layer) => layer.classList.toggle(name, on));
-    const dots = [root.querySelector(".cursor-dot"), accent.querySelector(".cursor-dot")];
+    const setState = (name, on) => root.classList.toggle(name, on);
+    const dot = root.querySelector(".cursor-dot");
     const corners = ["tl", "tr", "bl", "br"].map((name) => root.querySelector(`.cursor-corner-${name}`));
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const duration = reduceMotion ? 0 : 0.25; // short enough to keep up with the mouse
@@ -35,8 +32,8 @@ export default function CustomCursor() {
       x: gsap.quickTo(corner, "x", { duration, ease: "power3.out" }),
       y: gsap.quickTo(corner, "y", { duration, ease: "power3.out" }),
     }));
-    const setDotX = gsap.quickSetter(dots, "x", "px");
-    const setDotY = gsap.quickSetter(dots, "y", "px");
+    const setDotX = gsap.quickSetter(dot, "x", "px");
+    const setDotY = gsap.quickSetter(dot, "y", "px");
 
     let pointerX = -100;
     let pointerY = -100;
@@ -70,17 +67,17 @@ export default function CustomCursor() {
     const handlePointerDown = () => {
       pressed = true;
       needsHitTest = true;
-      gsap.to(dots, { scale: 0.5, duration: 0.15 });
+      gsap.to(dot, { scale: 0.5, duration: 0.15 });
     };
     const handlePointerUp = () => {
       pressed = false;
       needsHitTest = true;
-      gsap.to(dots, { scale: 1, duration: 0.3, ease: "back.out(3)" });
+      gsap.to(dot, { scale: 1, duration: 0.3, ease: "back.out(3)" });
     };
 
     // Each frame, but only doing work when something changed: re-check what's under the
     // pointer after it moves or the page scrolls, and while locked, follow the target's box
-    // (it can move on its own: marquee chips, Pip). When idle, nothing runs.
+    // (it can move on its own: the project wheel). When idle, nothing runs.
     const tick = () => {
       if (!present || (!needsHitTest && !target)) return;
 
@@ -146,20 +143,14 @@ export default function CustomCursor() {
 
   if (!enabled) return null;
 
-  // Two layers: brackets and dot invert against whatever is behind them (mix-blend-mode),
-  // while the cobalt dot shown on a target sits on its own layer so it keeps its color.
+  // Inverts against whatever is behind it (mix-blend-mode).
   return (
-    <>
-      <div ref={rootRef} className="cursor" aria-hidden="true">
-        <span className="cursor-corner cursor-corner-tl" />
-        <span className="cursor-corner cursor-corner-tr" />
-        <span className="cursor-corner cursor-corner-bl" />
-        <span className="cursor-corner cursor-corner-br" />
-        <span className="cursor-dot" />
-      </div>
-      <div ref={accentRef} className="cursor cursor-accent" aria-hidden="true">
-        <span className="cursor-dot" />
-      </div>
-    </>
+    <div ref={rootRef} className="cursor" aria-hidden="true">
+      <span className="cursor-corner cursor-corner-tl" />
+      <span className="cursor-corner cursor-corner-tr" />
+      <span className="cursor-corner cursor-corner-bl" />
+      <span className="cursor-corner cursor-corner-br" />
+      <span className="cursor-dot" />
+    </div>
   );
 }

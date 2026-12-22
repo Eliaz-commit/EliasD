@@ -2,130 +2,93 @@ import { useEffect, useRef, useState } from "react";
 import { TbArrowRight } from "react-icons/tb";
 import { personalInfo } from "../data/personal";
 import { projects } from "../data/projects";
-import { TIMELINE, TAU, blendShapes, clamp, eased, lerp, placeOnRing, ringShapes } from "../lib/ring";
+import { TIMELINE, TAU, eased, projectAt, wheelSize } from "../lib/scene";
 import ProjectDialog, { ProjectImage } from "./ProjectDetails";
 
-// Every project goes round twice, the second time with its other picture.
+// Every project is on the wheel twice, the second time with its other picture.
 const cards = [
   ...projects.map((project) => ({ project, src: project.image })),
   ...projects.map((project) => ({ project, src: project.altImage ?? project.image, inverted: true })),
 ];
 
-const FRONT = TAU / 4; // the angle nearest to you
-const SPEED = 0.32; // radians per second
+const SPEED = 0.35; // radians per second
+const longestWord = (name) => Math.max(...name.split(" ").map((word) => word.length));
 
 /**
- * The opening scene, pinned while you scroll through it: photo and headline with the projects
- * circling, then the ring alone, then one page per project.
+ * The opening scene, pinned while you scroll through it. Every page here is two halves that slide
+ * in opposite directions: the first page parts to show the projects circling, then the halves of
+ * one project after another meet in the middle.
  */
 export default function Showcase() {
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
-  const [page, setPage] = useState(-1); // project page on show; -1 while the ring is up
   const [selected, setSelected] = useState(null);
 
   useEffect(() => {
+    // With reduced motion there is no wheel and nothing slides: a plain list (see index.css).
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+
     const section = sectionRef.current;
     const stage = stageRef.current;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const cardElements = [...stage.querySelectorAll(".ring-card")];
-    const slotElement = stage.querySelector(".project-media");
-    const began = performance.now();
+    const cardElements = [...stage.querySelectorAll(".wheel-card")];
+    const pages = [...stage.querySelectorAll(".project-page")];
     let width = 0;
     let height = 0;
-    let shapes;
-    let slot;
+    let wheel;
     let spin = 0;
-    let aimFrom = null; // ring angle when it started turning to face you
     let request = 0;
-    let previous = began;
+    let previous = 0;
 
     const measure = () => {
       width = stage.clientWidth;
-      height = still ? window.innerHeight : stage.clientHeight;
-      shapes = ringShapes(width, height);
-      const stageBox = stage.getBoundingClientRect();
-      const box = slotElement.getBoundingClientRect();
-      slot = { x: box.left - stageBox.left + box.width / 2, y: box.top - stageBox.top + box.height / 2, width: box.width };
-      // Cards are laid out at full page size and scaled down, so the one that docks stays sharp.
-      stage.style.setProperty("--card-w", `${box.width}px`);
-      stage.style.setProperty("--card-h", `${box.height}px`);
+      height = stage.clientHeight;
+      wheel = wheelSize(width, height);
+      stage.style.setProperty("--card-w", `${wheel.card}px`);
     };
 
-    const render = (scrolled, seconds, entered) => {
-      const leave = eased(scrolled, TIMELINE.leave);
-      const aim = eased(scrolled, TIMELINE.aim);
-      const dock = eased(scrolled, TIMELINE.dock);
-      const shape = blendShapes(shapes.beside, shapes.center, leave);
+    const render = (scrolled, seconds) => {
+      const rollAway = eased(scrolled, TIMELINE.rollAway);
+      const project = projectAt(scrolled, projects.length);
+      stage.style.setProperty("--open", eased(scrolled, TIMELINE.open));
+      stage.style.setProperty("--roll", rollAway);
 
-      stage.style.setProperty("--leave", leave);
-      stage.style.setProperty("--dock", dock);
-      stage.style.setProperty("--title", eased(scrolled, [0.4, 0.95]));
+      // --offset: 0 = in place, 1 = still to come, -1 = gone. The halves use it with opposite signs.
+      pages.forEach((page, i) => {
+        const offset = Math.max(-1, Math.min(1, i - project));
+        page.style.setProperty("--offset", offset);
+        page.style.visibility = Math.abs(offset) < 1 ? "visible" : "hidden";
+      });
 
-      // Spin freely, then turn onwards (never back) until card 0 is at the front.
-      if (aim === 0) {
-        aimFrom = null;
-        spin = (spin + SPEED * seconds) % TAU;
-      } else {
-        aimFrom ??= spin;
-      }
-      const start = aimFrom ?? spin;
-      const onwards = (((FRONT - start) % TAU) + TAU) % TAU;
-      const angle = start + onwards * aim;
-
+      // Rolling away, it turns exactly as far as it travels, like a real wheel.
+      spin = (spin - SPEED * seconds) % TAU;
+      const travel = rollAway * (width / 2 + wheel.radius + wheel.card);
+      const angle = spin - travel / wheel.radius;
       cardElements.forEach((element, i) => {
-        const spot = placeOnRing(shape, angle + (i / cardElements.length) * TAU);
-        let { x, y, turn } = spot;
-        let size = spot.width * lerp(0.4, 1, entered);
-        if (i === 0) {
-          x = lerp(x, slot.x, dock);
-          y = lerp(y, slot.y, dock);
-          size = lerp(size, slot.width, dock);
-          turn *= 1 - dock;
-        } else {
-          // The rest are thrown outwards, past the edges of the screen.
-          const push = 1 + dock * dock * 3.2;
-          x = shape.x + (x - shape.x) * push;
-          y = shape.y + (y - shape.y) * push;
-          size *= 1 + dock * 0.8;
-        }
-        element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${size / slot.width}) perspective(${slot.width * 2.4}px) rotateY(${turn}deg)`;
-        element.style.zIndex = spot.depth > 0.5 || (i === 0 && dock > 0) ? 40 + Math.round(spot.depth * 10) : 10 + Math.round(spot.depth * 10);
-        element.style.setProperty("--shade", lerp(0.5, 0, clamp(spot.depth * 1.6)));
-        element.style.opacity = entered;
+        const at = angle + (i / cardElements.length) * TAU;
+        const x = width / 2 - travel + Math.cos(at) * wheel.radius;
+        const y = height / 2 + Math.sin(at) * wheel.radius;
+        element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
       });
     };
-
-    const scrolledScreens = () => -section.getBoundingClientRect().top / window.innerHeight;
 
     const tick = (now) => {
       const seconds = Math.min((now - previous) / 1000, 0.05);
       previous = now;
-      const t = clamp((now - began - 250) / 1500);
-      const scrolled = scrolledScreens();
-      render(scrolled, seconds, 1 - (1 - t) ** 4);
-      const next = scrolled < TIMELINE.firstProject
-        ? -1
-        : Math.min(projects.length - 1, Math.floor((scrolled - TIMELINE.firstProject) / TIMELINE.perProject));
-      setPage(next); // React skips the re-render while this stays the same
+      render(-section.getBoundingClientRect().top / window.innerHeight, seconds);
       request = requestAnimationFrame(tick);
     };
 
-    const resize = new ResizeObserver(() => {
-      measure();
-      if (still) render(0, 0, 1);
-    });
+    const resize = new ResizeObserver(measure);
     // No work while the scene is off screen.
     const onScreen = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(request);
-      if (still || !entry.isIntersecting) return;
+      if (!entry.isIntersecting) return;
       previous = performance.now();
       request = requestAnimationFrame(tick);
     });
 
-    spin = 0.5;
     measure();
-    render(0, 0, still ? 1 : 0);
+    render(0, 0);
     resize.observe(stage);
     onScreen.observe(section);
 
@@ -136,8 +99,6 @@ export default function Showcase() {
     };
   }, []);
 
-  const pageState = (i) => (i === page ? "is-active" : i < page ? "is-past" : "is-next");
-
   return (
     <section
       id="home"
@@ -146,8 +107,11 @@ export default function Showcase() {
       aria-labelledby="hero-title"
       style={{ "--screens": TIMELINE.firstProject + TIMELINE.perProject * projects.length, "--first": TIMELINE.firstProject }}
     >
-      <div className={`stage${page >= 0 ? " is-docked" : ""}`} ref={stageRef}>
-        <div className="hero-panel" aria-hidden="true" />
+      <div className="stage" ref={stageRef}>
+        <div className="hero-door" aria-hidden="true" />
+        <div className="hero-photo">
+          <img src="/elijah-cutout.webp" alt={`Portrait of ${personalInfo.name}`} width="1100" height="1105" fetchPriority="high" />
+        </div>
 
         <div className="hero-intro">
           <h1 id="hero-title">
@@ -164,41 +128,38 @@ export default function Showcase() {
           </div>
         </div>
 
-        <div className="hero-photo">
-          <img src="/elijah-cutout.webp" alt={`Portrait of ${personalInfo.name}`} width="1100" height="1105" fetchPriority="high" />
-        </div>
-
-        <p className="ring-title" aria-hidden="true"><span>Projects</span></p>
-
         {/* Mouse shortcut only: each project's own page below has the real buttons. */}
-        <div className="project-ring" aria-hidden="true">
+        <div className="project-wheel" aria-hidden="true">
           {cards.map(({ project, src, inverted }, i) => (
-            <div key={i} className="ring-card" onClick={() => setSelected(project)}>
+            <div key={i} className="wheel-card" onClick={() => setSelected(project)}>
               <ProjectImage project={project} src={src} inverted={inverted} />
             </div>
           ))}
+          <p className="wheel-title">Projects</p>
         </div>
 
         <div className="project-pages">
           <h2 className="sr-only">Projects</h2>
-          {projects.map((project, i) => (
-            <article key={project.id} className={`project-page ${pageState(i)}`} style={{ "--chars": Math.max(project.name.length, 7), "--i": i }}>
-              <h3 className="project-name"><span>{project.name}</span></h3>
+          {projects.map((project) => (
+            <article key={project.id} className="project-page">
               <div className="project-info">
-                <p className="meta">{project.year} / {project.primaryCategory}</p>
-                <p className="project-text">{project.description}</p>
-                <p className="project-tech">{project.technologies.join(", ")}</p>
-                <div className="project-links">
-                  <button type="button" className="btn btn-primary" onClick={() => setSelected(project)}>
-                    View details <TbArrowRight aria-hidden="true" /><span className="sr-only"> about {project.name}</span>
-                  </button>
-                  {project.hasCode && (
-                    <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="btn">View code <span aria-hidden="true">↗</span></a>
-                  )}
+                <h3 className="project-name" style={{ "--chars": Math.max(longestWord(project.name), 7) }}>{project.name}</h3>
+                <div className="project-about">
+                  <p className="meta">{project.year} / {project.primaryCategory}</p>
+                  <p className="project-text">{project.description}</p>
+                  <p className="project-tech">{project.technologies.join(", ")}</p>
+                  <div className="project-links">
+                    <button type="button" className="btn btn-primary" onClick={() => setSelected(project)}>
+                      View details <TbArrowRight aria-hidden="true" /><span className="sr-only"> about {project.name}</span>
+                    </button>
+                    {project.hasCode && (
+                      <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="btn">View code <span aria-hidden="true">↗</span></a>
+                    )}
+                  </div>
                 </div>
               </div>
-              <div className="project-media" onClick={() => setSelected(project)} aria-hidden="true">
-                <ProjectImage project={project} />
+              <div className="project-media" aria-hidden="true">
+                <div className="project-picture" onClick={() => setSelected(project)}><ProjectImage project={project} /></div>
               </div>
             </article>
           ))}

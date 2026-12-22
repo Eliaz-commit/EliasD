@@ -17,7 +17,7 @@
 }
 
 /* Dark is the default; the nav switch adds .light (see ThemeContext.jsx). */
-:root, :root.light .is-flipped {
+:root, :root.light .is-flipped, :root.light .hero-intro {
   color-scheme: dark;
   --color-bg: #000;
   --color-surface: #141414;
@@ -88,7 +88,7 @@ main, footer { position: relative; z-index: 1; }
 .minor-heading { margin-bottom: .75rem; color: var(--color-text); font-size: .9rem; font-weight: 600; letter-spacing: -.01em; }
 
 /* The one display style: widest, heaviest, capitals. */
-.hero-intro h1, .ring-title, .project-name, .project-nameplate, .section-title, .contact-title {
+.hero-intro h1, .wheel-title, .project-name, .project-nameplate, .section-title, .contact-title {
   font-stretch: 125%;
   font-weight: 900;
   letter-spacing: -.045em;
@@ -306,25 +306,17 @@ main, footer { position: relative; z-index: 1; }
 /* Page behind the open menu doesn't scroll (Lenis is also paused when it's running). */
 html.menu-open { overflow: hidden; }
 
-/* ---------- Opening scene: photo, ring, project pages ---------- */
+/* ---------- Opening scene: photo, project wheel, project pages ---------- */
 
-/* Showcase.jsx sets --leave (0-1, first page leaving), --title, --dock (0-1, first card becoming a
-   page) and --card-w/--card-h. The rules here are the still version; motion is added below. */
+/* Showcase.jsx sets --open (0-1, first page parting), --roll (0-1, wheel rolling away), --offset per
+   project page and --card-w. The rules here are the still version; motion is added below. */
 .showcase { position: relative; z-index: 1; }
 .stage { position: relative; overflow: clip; background: var(--color-bg); }
 
-.hero-panel, .hero-photo { position: absolute; top: 0; right: 0; width: 46%; height: 100svh; }
-.hero-panel { background: var(--color-panel); transform: scaleX(calc(1 - var(--leave, 0))); transform-origin: right; }
-.hero-photo { z-index: 30; overflow: hidden; pointer-events: none; }
-.hero-photo img {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 100%;
-  max-width: none;
-  height: auto;
-  transform: translate(-50%, calc(var(--leave, 0) * 105%));
-}
+.hero-door, .hero-photo { position: absolute; top: 0; height: 100svh; }
+.hero-door { left: 0; width: 54%; background: var(--color-bg); }
+.hero-photo { right: 0; width: 46%; overflow: hidden; background: var(--color-panel); }
+.hero-photo img { position: absolute; bottom: 0; left: 50%; width: 110%; max-width: none; height: auto; transform: translateX(-50%); }
 
 .hero-intro {
   position: relative;
@@ -337,9 +329,13 @@ html.menu-open { overflow: hidden; }
   gap: 2rem;
   padding: calc(var(--nav-height) + 5vh) 1.5rem 7vh max(1.5rem, 4vw);
   pointer-events: none;
+  /* Inverts whatever is behind it, so the headline flips colour where it crosses onto the photo.
+     That is why it uses the dark palette in both themes. */
+  color: var(--color-text);
+  mix-blend-mode: difference;
 }
-.hero-intro h1 { font-size: min(5.6vw, 15svh); }
-.hero-line { display: block; overflow: hidden; padding-bottom: .04em; white-space: nowrap; }
+.hero-intro h1 { font-size: min(6.9vw, 15svh); }
+.hero-line { display: block; width: max-content; overflow: hidden; padding-bottom: .04em; white-space: nowrap; }
 .hero-line > span { display: block; }
 .hero-about { max-width: 25rem; }
 .hero-summary { margin-bottom: 1.75rem; color: var(--color-text-muted); font-size: 1.1rem; line-height: 1.6; }
@@ -347,130 +343,105 @@ html.menu-open { overflow: hidden; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .hero-intro a { pointer-events: auto; }
 
-.ring-title { display: none; }
-
-.ring-card {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--card-w);
-  height: var(--card-h);
-  overflow: hidden;
-  outline: 1px solid rgb(127 127 127 / .5);
-  background: var(--color-surface);
-  box-shadow: 0 60px 120px -30px rgb(0 0 0 / .55);
-  cursor: pointer;
-  will-change: transform;
-}
-.ring-card img, .project-media img, .project-dialog-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* Cards on the far side fall into shadow. */
-.ring-card::after { position: absolute; inset: 0; background: #000; opacity: var(--shade, 0); content: ""; }
+.project-wheel { display: none; }
 
 /* Stands in for a screenshot: the project's name, as large as fits. */
-.project-nameplate {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: center;
-  background: #fff;
-  color: #000;
-  container-type: inline-size;
-  font-size: calc(var(--card-w, 700px) * .15);
-}
-.project-nameplate.is-inverted { background: #000; color: #fff; }
-.project-media .project-nameplate, .project-dialog-media .project-nameplate { background: var(--color-text); color: var(--color-bg); }
-.project-dialog-media .project-nameplate { font-size: 6.5rem; }
+.project-nameplate { display: grid; width: 100%; height: 100%; place-items: center; background: #fff; color: #000; font-size: calc(var(--card-w) * .15); }
+.project-nameplate.is-inverted, .project-picture .project-nameplate { background: #000; color: #fff; }
+.project-picture .project-nameplate { font-size: 6.4vw; }
+.project-dialog-media .project-nameplate { background: var(--color-text); color: var(--color-bg); font-size: 6.5rem; }
 
-.project-page {
-  display: grid;
-  width: min(92vw, 1600px);
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2rem clamp(2rem, 5vw, 5rem);
-  align-content: center;
-  margin-inline: auto;
-  padding-block: 4rem;
+.wheel-card img, .project-picture img, .project-dialog-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* One project per page: words on one half, picture on the other, swapping sides each time. */
+.project-page { display: grid; min-height: 100svh; grid-template-columns: 1fr 1fr; }
+.project-page:nth-of-type(even) .project-media { order: -1; }
+.project-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: calc(var(--nav-height) + 5vh) 4vw 7vh;
+  background: var(--color-bg);
 }
-.project-name { overflow: hidden; grid-column: 1 / -1; padding-bottom: .06em; font-size: min(9.2vw, 17svh, calc(min(92vw, 1600px) / var(--chars) / .88)); white-space: nowrap; }
-.project-name > span { display: block; }
-.project-info { display: grid; align-content: end; gap: 1.1rem; }
+.project-name { font-size: min(calc(42vw / var(--chars) / .9), 20svh); }
+.project-about { display: grid; max-width: 32rem; gap: 1.1rem; }
 .project-text { font-size: clamp(1rem, 1.35vw, 1.2rem); line-height: 1.55; }
 .project-tech { color: var(--color-text-muted); font-size: .95rem; line-height: 1.6; }
 .project-links { display: flex; flex-wrap: wrap; gap: .75rem; padding-top: .5rem; }
 .project-links svg { width: 1rem; height: 1rem; }
-.project-media { width: min(60vw, 820px, calc((100svh - 17svh - 190px) * 1.6)); overflow: hidden; aspect-ratio: 16 / 10; cursor: pointer; }
+.project-media { display: grid; place-items: center; background: var(--color-panel); }
+.project-picture { width: 86%; overflow: hidden; outline: 1px solid rgb(127 127 127 / .35); aspect-ratio: 16 / 10; cursor: pointer; }
 
 .projects-anchor { position: absolute; top: 100svh; }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Stays pinned for its whole timeline, plus one screen in which About climbs over it. */
+  /* Stays pinned for its whole timeline, plus one screen in which About covers it. */
   .showcase { height: calc((var(--screens) + 2) * 100svh); margin-bottom: -100svh; }
   .stage { position: sticky; top: 0; height: 100svh; }
-  .projects-anchor { top: calc((var(--first) + .12) * 100svh); }
+  .projects-anchor { top: calc((var(--first) + .1) * 100svh); }
 
-  .hero-panel { animation: panel-in 1.1s var(--ease-page) backwards; }
-  .hero-photo { animation: photo-in 1.3s .35s var(--ease-out) backwards; }
-  .hero-line > span { animation: line-in 1.1s calc(.25s + var(--n, 0) * .09s) var(--ease-out) backwards; }
+  /* The first page parts: words up, photo down. */
+  .hero-door, .hero-photo { z-index: 30; }
+  .hero-door, .hero-intro { transform: translateY(calc(var(--open, 0) * -101%)); }
+  .hero-photo { transform: translateY(calc(var(--open, 0) * 101%)); }
+
+  .hero-photo img { animation: photo-in 1.2s .1s var(--ease-out) backwards; }
+  .hero-line > span { animation: line-in 1.1s calc(.15s + var(--n, 0) * .09s) var(--ease-out) backwards; }
   .hero-line:nth-child(2) > span { --n: 1; }
   .hero-line:nth-child(3) > span { --n: 2; }
-  .hero-about { animation: photo-in 1s .6s var(--ease-out) backwards; }
+  .hero-about { animation: fade-in 1s .5s var(--ease-out) backwards; }
 
-  /* Each line leaves to the left, the lower ones faster. */
-  .hero-line { transform: translateX(calc(var(--leave, 0) * -115%)); }
-  .hero-line:nth-child(2) { transform: translateX(calc(var(--leave, 0) * -145%)); }
-  .hero-line:nth-child(3) { transform: translateX(calc(var(--leave, 0) * -175%)); }
-  .hero-intro { transform: translateY(calc(var(--leave, 0) * -4vh)); visibility: visible; }
-  .hero-about > * { transform: translateX(calc(var(--leave, 0) * -140%)); }
-
-  /* Stands in the middle of the ring; cards pass behind and in front of it. */
-  .ring-title {
+  .project-wheel { position: absolute; z-index: 5; inset: 0; display: block; background: var(--color-bg); }
+  .wheel-card {
     position: absolute;
-    z-index: 30;
-    top: 52%;
-    left: 50%;
-    display: block;
+    top: 0;
+    left: 0;
+    width: var(--card-w);
     overflow: hidden;
-    font-size: 13.4vw;
-    opacity: calc(1 - var(--dock, 0) * 1.6);
-    pointer-events: none;
-    transform: translate(-50%, -50%) scale(calc(1 + var(--dock, 0) * .5));
+    outline: 1px solid rgb(127 127 127 / .5);
+    aspect-ratio: 16 / 10;
+    cursor: pointer;
+    will-change: transform;
   }
-  .ring-title span { display: block; padding-block: .03em; transform: translateY(calc((1 - var(--title, 0)) * 105%)); }
+  /* Black and white until pointed at, or until its own page. */
+  .wheel-card img { filter: grayscale(1); }
+  .wheel-card:hover img { filter: none; }
+  /* Inverts the cards that pass behind it, and leaves the opposite way to the wheel. */
+  .wheel-title {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    color: #fff;
+    font-size: 13.4vw;
+    mix-blend-mode: difference;
+    pointer-events: none;
+    transform: translate(calc(-50% + var(--roll, 0) * 100vw), -50%);
+  }
 
-  .project-page { position: absolute; z-index: 20; inset: 0; padding-block: 0; pointer-events: none; visibility: hidden; transition: visibility 0s .9s; }
-  .project-page.is-active { z-index: 60; pointer-events: auto; visibility: visible; transition-delay: 0s; }
-  .project-page.is-next { z-index: 61; }
-  .stage.is-docked .project-ring { visibility: hidden; }
-
-  /* Page to page: name and text swap through a mask, the picture wipes up over the last one. */
-  .project-name > span { transform: translateY(110%); transition: transform .9s var(--ease-page); }
-  .project-info > * { opacity: 0; transform: translateY(28px); transition: opacity .35s ease, transform .6s var(--ease-out); }
-  .project-media { clip-path: inset(100% 0 0 0); transition: clip-path .9s var(--ease-page); }
-  .project-media > * { transform: scale(1.25); transition: transform .9s var(--ease-page); }
-  .is-past .project-name > span { transform: translateY(-110%); }
-  .is-past .project-info > * { transform: translateY(-28px); }
-  .is-past .project-media, .is-active .project-media { clip-path: inset(0); }
-  .is-past .project-media > * { transform: scale(1.12) translateY(-6%); }
-  .is-active .project-name > span, .is-active .project-info > *, .is-active .project-media > * { opacity: 1; transform: none; }
-  .is-active .project-info > * { transition-delay: calc(.35s + var(--k, 0) * .06s); }
-  .project-info > :nth-child(2) { --k: 1; }
-  .project-info > :nth-child(3) { --k: 2; }
-  .project-info > :nth-child(4) { --k: 3; }
-  /* The first picture takes over from the card that flew in, so it must simply be there. */
-  .project-page:first-of-type .project-media, .project-page:first-of-type .project-media > * { clip-path: none; transform: none; transition: none; }
+  /* The halves of each project slide in opposite directions and meet. */
+  .project-page { position: absolute; z-index: 40; inset: 0; pointer-events: none; visibility: hidden; }
+  .project-page > * { --side: 1; pointer-events: auto; transform: translateY(calc(var(--offset, 1) * var(--side) * 100.2%)); will-change: transform; }
+  .project-page:nth-of-type(odd) .project-media, .project-page:nth-of-type(even) .project-info { --side: -1; }
 }
 
-@keyframes panel-in { from { transform: scaleX(0); } }
-@keyframes photo-in { from { opacity: 0; transform: translateY(60px); } }
+@keyframes photo-in { from { transform: translate(-50%, 100%); } }
+@keyframes fade-in { from { opacity: 0; } }
 @keyframes line-in { from { transform: translateY(105%); } }
 
 /* ---------- Page transitions ---------- */
 
 .page-section, .site-footer { z-index: 2; background: var(--color-bg); }
-.page-wipe { position: absolute; right: 0; bottom: calc(100% - 1px); left: 0; pointer-events: none; }
-.page-wipe-set { position: absolute; right: 0; bottom: 0; left: 0; display: flex; align-items: flex-end; }
-.page-wipe-set span { flex: 1; margin-right: -1px; background: var(--color-bg); transform: scaleY(0); transform-origin: bottom; }
-.page-wipe-set span:last-child { margin-right: 0; }
-.page-wipe-set.is-flash span { background: var(--color-text); }
+.page-wipe { position: absolute; right: 0; bottom: calc(100% - 1px); left: 0; height: 100svh; pointer-events: none; }
+.page-wipe span { position: absolute; width: 50.1%; height: 100%; background: var(--color-bg); transform: scaleY(0); }
+.page-wipe-rise { left: 0; transform-origin: bottom; }
+.page-wipe-drop { right: 0; transform-origin: top; }
+/* Starts at the top of the screen: moved up from here in useScrollAnimations. */
+.page-wipe-drop { top: 100%; }
+.page-wipe.is-edged .page-wipe-rise { border-top: 6px solid var(--color-text); }
+.page-wipe.is-edged .page-wipe-drop { border-bottom: 6px solid var(--color-text); }
+.page-wipe.is-edged.is-closed span { border-color: transparent; }
 
 /* ---------- Sections ---------- */
 
@@ -749,7 +720,6 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
 
 .cursor-dot { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #fff; transition: opacity .2s ease; }
 
-.cursor-accent { display: none; }
 
 /* ---------- Responsive ---------- */
 
@@ -773,19 +743,37 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
   .message-window { right: .75rem; bottom: .75rem; left: .75rem; width: auto; max-height: calc(100dvh - 1.5rem); transform-origin: bottom center; }
 }
 
-/* Phones: words on top, photo and ring below; project pictures above their text. */
+/* Phones: the halves are top and bottom, and slide sideways instead. */
 @media (max-width: 767px) {
-  .hero-panel, .hero-photo { top: 51svh; width: 82%; height: 49svh; }
+  .hero-door { width: 100%; height: 51svh; }
+  .hero-photo { top: 51svh; width: 100%; height: 49svh; }
   .hero-photo img { width: auto; height: 104%; }
   .hero-intro { width: 100%; height: 51svh; justify-content: flex-start; gap: 1.1rem; padding: calc(var(--nav-height) + 1.75rem) 1rem 0; }
   .hero-intro h1 { font-size: min(10.8vw, 7.6svh); }
   .hero-summary { margin-bottom: 1rem; font-size: 1rem; line-height: 1.5; }
-  .project-page { width: calc(100% - 2rem); grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+
+  .project-page { grid-template: auto 1fr / 1fr; }
+  .project-page .project-media { order: -1; }
+  .project-media { padding: calc(var(--nav-height) + 1.5rem) 0 1.25rem; }
+  .project-picture { width: calc(100% - 2rem); }
+  .project-picture .project-nameplate { font-size: 14vw; }
+  .project-info { justify-content: flex-start; gap: 1rem; padding: 1.5rem 1rem 2rem; }
   .project-name { font-size: calc((100vw - 2rem) / var(--chars) / .92); }
-  .project-media { width: 100%; order: -1; }
-  .project-info { gap: .8rem; }
-  .project-nameplate { font-size: calc(var(--card-w, 340px) * .15); }
+  .project-about { gap: .8rem; }
   .project-dialog-media .project-nameplate { font-size: 3.4rem; }
+}
+/* Short phones: everything on a page still fits. The tech list is also in the details window. */
+@media (max-width: 767px) and (max-height: 739px) {
+  .hero-door, .hero-intro { height: 58svh; }
+  .hero-photo { top: 58svh; height: 42svh; }
+  .project-media { padding: 1.25rem 0 1rem; }
+  .project-info { padding-top: 1.25rem; }
+  .project-tech { display: none; }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .hero-door, .hero-intro { transform: translateX(calc(var(--open, 0) * -101%)); }
+  .hero-photo { transform: translateX(calc(var(--open, 0) * 101%)); }
+  .project-page > * { transform: translateX(calc(var(--offset, 1) * var(--side) * 100.2%)); }
 }
 
 @media (max-width: 479px) {

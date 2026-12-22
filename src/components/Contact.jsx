@@ -186,7 +186,7 @@ export default function Contact() {
 
   return (
     <section id="contact" className="page-section" aria-labelledby="contact-title">
-      <PageWipe flash />
+      <PageWipe edged />
       <div className="section-container contact-layout">
         <div className="contact-intro">
           <h2 id="contact-title" className="section-title contact-title">Let’s work together.</h2>

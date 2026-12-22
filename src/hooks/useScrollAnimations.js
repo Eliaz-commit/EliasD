@@ -32,26 +32,19 @@ function splitWords(target, vars) {
 
 function animatePages() {
   gsap.utils.toArray(".page-section").forEach((page) => {
-    // Columns climb while this page scrolls in, each set at its own pace.
-    const sets = page.querySelectorAll(".page-wipe-set");
-    sets.forEach((set, i) => {
-      // With a flash set, it goes first and the page's own colour follows.
-      const start = sets.length > 1 && i > 0 ? "top 72%" : "top bottom";
-      const end = sets.length > 1 && i === 0 ? "top 62%" : "top 30%";
-      gsap.fromTo(set.children, { scaleY: 0 }, {
-        scaleY: 1, ease: "none", stagger: { each: 0.05, from: "random" },
-        scrollTrigger: { trigger: page, start, end, scrub: 0.4 },
-      });
+    const rise = page.querySelector(".page-wipe-rise");
+    const drop = page.querySelector(".page-wipe-drop");
+    ScrollTrigger.create({
+      trigger: page, start: "top bottom", end: "top top",
+      onUpdate: ({ progress }) => {
+        // `gap` is what still shows of the page before; both halves have closed it at 70%.
+        const gap = 1 - progress;
+        rise.parentElement.classList.toggle("is-closed", progress >= 0.7);
+        const size = gap * Math.min(1, progress / 0.7);
+        rise.style.transform = `scaleY(${size})`;
+        drop.style.transform = `translateY(${-gap * 100}%) scaleY(${size})`;
+      },
     });
-
-    // The page being covered lags behind, so the next one slides over it.
-    const covered = page.previousElementSibling?.querySelector(":scope > .section-container");
-    if (covered) {
-      gsap.fromTo(covered, { y: 0 }, {
-        y: () => window.innerHeight * 0.4, ease: "none",
-        scrollTrigger: { trigger: page, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true },
-      });
-    }
   });
 }
 
