@@ -24,27 +24,6 @@ export const featuredProjects = [
     liveUrl: null,
     year: 2026,
   }),
-  new FeaturedProject({
-    id: "tala",
-    name: "TALA",
-    category: "Productivity / Full-Stack Web App",
-    description: "A group project: a to-do list app where each user sorts tasks into color-coded categories, sets due dates, and sees what's urgent at a glance.",
-    // What the app lets people do.
-    features: [
-      "Sign up, log in, and reset a forgotten password with an expiring code",
-      "Organize tasks into default or custom categories with their own icon and color",
-      "Set due dates; tasks due today or tomorrow are highlighted",
-      "Search tasks or view every task in one list",
-    ],
-    // Fill these in to finish the case study; each one stays hidden while it's null.
-    role: null,
-    outcome: null,
-    technologies: ["Node.js", "Express", "MongoDB", "Mongoose", "JavaScript"],
-    image: "/tala.png",
-    githubUrl: "YOUR_GITHUB_URL",
-    liveUrl: null,
-    year: 2026,
-  }),
 ];
 
 export const otherProjects = [
