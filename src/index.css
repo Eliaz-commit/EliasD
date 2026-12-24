@@ -347,31 +347,34 @@ html.menu-open { overflow: hidden; }
 .showcase { position: relative; z-index: 1; }
 .stage { position: relative; overflow: clip; background: var(--color-bg); }
 
-/* --size is the letter size of the headline, --rest the height of the bottom half, --photo the size of
-   the photo and --above how much of it is in the top half: down to just under the chin, so the
-   letters never cross the face. */
+/* --size is the letter size of the headline, --rest the height of the bottom half and --lines how many
+   lines of the headline are in the top half. The photo is as large as fits between the nav and the
+   headline, which starts just under the chin so the letters never cross the face; --above is how much
+   of the photo is in the top half. */
 .hero {
-  --size: min(9.4vw, 17svh);
-  --rest: calc(var(--size) * .9 + 12rem + 9svh);
-  --photo: min((100svh - var(--rest)) / .745, (96vw - var(--size) * 6.55) / .6);
-  --above: calc(var(--photo) * .745);
+  --size: min(8.1vw, 17svh);
+  --lines: 1;
+  --rest: calc(var(--size) * .9 + 11rem);
+  --text-above: calc(var(--size) * .9 * var(--lines));
+  --photo: min(108vw, 40rem, 68svh, (100svh - var(--rest) - var(--nav-height) * .8 - var(--text-above)) / .74);
+  --above: calc(var(--photo) * .74 + var(--text-above));
   position: relative;
 }
 .hero-half { position: relative; overflow: hidden; background: var(--color-bg); }
-.hero-half.is-top { display: flex; height: calc(100svh - var(--rest)); align-items: flex-end; padding-inline: 4vw; }
+.hero-half.is-top { display: flex; height: calc(100svh - var(--rest)); align-items: flex-end; justify-content: center; }
 .hero-half.is-bottom { display: flex; min-height: var(--rest); flex-direction: column; }
 
-/* Behind the big text, running off the right edge. Its backdrop fades out to the left and below the
-   chin, so the letters over it stay easy to read in both themes. */
+/* Behind the big text, in the centre (the face is at 48% of the picture). Its backdrop fades into the
+   page on every side, so the letters over it stay easy to read in both themes. */
 .hero-photo {
-  --fade-down: linear-gradient(#000 66%, transparent 84%);
-  -webkit-mask: linear-gradient(to right, transparent, #000 24%), var(--fade-down);
+  --fade-around: radial-gradient(ellipse 48% 62% at 48% 42%, #000 63%, transparent);
+  --fade-ends: linear-gradient(transparent, #000 4% 66%, transparent 86%);
+  -webkit-mask: var(--fade-around), var(--fade-ends);
   -webkit-mask-composite: source-in;
-  mask: linear-gradient(to right, transparent, #000 24%) intersect, var(--fade-down);
+  mask: var(--fade-around) intersect, var(--fade-ends);
   position: absolute;
   top: calc(100% - var(--above));
-  right: calc(var(--photo) * -.16);
- 
+  left: calc(50% - var(--photo) * .48);
   width: var(--photo);
   max-width: none;
   height: var(--photo);
@@ -379,11 +382,10 @@ html.menu-open { overflow: hidden; }
 }
 .is-bottom .hero-photo { top: calc(var(--above) * -1); }
 
-.hero-title { position: relative; margin-left: -.065em; font-size: var(--size); }
+.hero-title { position: relative; display: flex; justify-content: center; column-gap: .2em; font-size: var(--size); }
 /* The padding keeps the tight letter spacing from clipping the last letter. */
 .hero-line { display: block; width: max-content; overflow: hidden; padding-right: .06em; white-space: nowrap; }
 .hero-line > span { display: block; }
-.hero-half.is-bottom .hero-title { padding-inline: 4vw; }
 
 .hero-about { position: relative; display: flex; flex: 1; align-items: center; gap: 1.5rem; padding-inline: 4vw; }
 .hero-summary { max-width: 30rem; color: var(--color-text-muted); font-size: 1.1rem; line-height: 1.6; }
@@ -823,15 +825,9 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
 
 /* Phones and upright tablets: the buttons go under the introduction. */
 @media (max-width: 767px), (max-aspect-ratio: 1/1) {
-  .hero {
-    --size: min(11.2vw, 17svh);
-    --rest: calc(var(--size) * .9 + 15.5rem);
-    --photo: min(112vw, 54svh, (100svh - var(--rest) - var(--nav-height) - var(--size) * 1.8) / .75);
-    --above: calc(var(--photo) * .75 + var(--size) * 1.8);
-  }
-  .hero-photo { --fade-down: linear-gradient(transparent, #000 4% 66%, transparent 80%); right: calc(var(--photo) * -.1); }
-  .hero-half.is-top { padding-inline: max(1rem, 4vw); }
-  .hero-half.is-bottom .hero-title { padding-inline: max(1rem, 4vw); }
+  .hero { --size: min(11.2vw, 17svh); --lines: 2; --rest: calc(var(--size) * .9 + 15.5rem); }
+  .hero-photo { --fade-ends: linear-gradient(transparent, #000 4% 66%, transparent 82%); }
+  .hero-title { flex-direction: column; align-items: center; }
   .hero-about { flex-wrap: wrap; align-content: center; gap: 1.25rem 1rem; padding-inline: max(1rem, 4vw); }
   .hero-summary { font-size: 1rem; line-height: 1.5; }
   .hero-actions { width: 100%; margin-left: 0; }
@@ -841,7 +837,8 @@ html.has-custom-cursor .project-dialog :is(button, a) { cursor: pointer !importa
 
 /* Phones held sideways. */
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
-  .hero { --size: min(8.5vw, 14svh); --rest: calc(var(--size) * .9 + 7rem); }
+  .hero { --size: min(8.1vw, 14svh); --lines: 1; --rest: calc(var(--size) * .9 + 6.5rem); }
+  .hero-title { flex-direction: row; justify-content: center; }
   .hero-about { flex-wrap: nowrap; }
   .hero-summary { font-size: .9rem; line-height: 1.5; }
   .hero-actions { width: auto; margin-left: auto; }
